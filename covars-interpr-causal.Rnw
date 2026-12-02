@@ -483,6 +483,74 @@ drawdag(fungus2, xlim = c(0.5, 3.5), ylim = c(-.1, 1.3))
 @
 
 
+\subsection{More examples about mediation or why Fungus screens off Treatment}\label{mediation-screening}
+
+To understand what Fungus does above, ask yourself:`` What does the outcome actually `see'?'' The plant does not know whether it was sprayed with antifungic stuff. Its cells only meet the fungus, or don't. Treatment matters only because it changes how much fungus there is. So once we know how much fungus there is, also knowing whether the plot was sprayed adds nothing about Size. Each example below has the same structure: an upstream variable whose whole influence on the outcome travels through one physical carrier, and an outcome that responds only to that carrier.
+
+These are additional examples:
+
+
+<<med0lake, fig.width = 6, fig.height = 0.6, fig.align = 'center', out.width = '14cm', echo=FALSE>>=
+lake <- dagitty('dag {
+Runoff -> Nitrate
+Nitrate -> "Algal bloom"
+"Algal bloom" -> "Low oxygen"
+"Low oxygen" -> "Dead fish"
+}')
+coordinates(lake) <- list(
+  x = c(Runoff = 1, Nitrate = 2, "Algal bloom" = 3.1,
+        "Low oxygen" = 4.4, "Dead fish" = 5.6),
+  y = c(Runoff = 0, Nitrate = 0, "Algal bloom" = 0,
+        "Low oxygen" = 0, "Dead fish" = 0))
+
+drawdag(lake, xlim = c(0.6, 6), ylim = c(-0.5, 0.5))
+@
+
+The fish only suffer the lack of oxygen. The runoff, the nitrate, the algae are not relevant for the fish once there is lack of oxygen.
+
+
+The next  example shows the one-before last variable screening off the previous two causes. And it will help us introduce the collider problem.
+
+% Iron deficiency prevented via diet or supplements,  and anemia:
+
+<<med1, fig.width = 6, fig.height = 1.6, fig.align = 'center', out.width = '12cm', echo=FALSE>>=
+feanemia <- dagitty('dag {
+Diet -> "Iron (Fe)"
+Supplement -> "Iron (Fe)"
+"Iron (Fe)" -> "Iron-deficient anemia"
+}')
+coordinates(feanemia) <- list(
+  x = c(Diet = 1, Supplement = 1, "Iron (Fe)" = 2,
+        "Iron-deficient anemia" = 3.4),
+  y = c(Diet = -1, Supplement = 0, "Iron (Fe)" = -0.5,
+        "Iron-deficient anemia" = -0.5))
+
+drawdag(feanemia, xlim = c(0.5, 4), ylim = c(-0.1, 1.1))
+
+@
+
+% Phenylketonuria (PKU):
+
+
+% <<pkhex, fig.width = 6, fig.height = 1.6, fig.align = 'center', out.width = '12cm', echo=FALSE>>=
+
+% pkh <- dagitty('dag {
+% "PAH genotype" -> "Blood phenylalanine"
+% "Dietary phenylalanine" -> "Blood phenylalanine"
+% "Blood phenylalanine" -> "Neurological damage"
+% }')
+% coordinates(pkh) <- list(
+%   x = c("PAH genotype" = 1, "Dietary phenylalanine" = 1,
+%         "Blood phenylalanine" = 2.3, "Neurological damage" = 4),
+%   y = c("PAH genotype" = -1, "Dietary phenylalanine" = 0,
+%         "Blood phenylalanine" = -0.5, "Neurological damage" = -0.5))
+
+% drawdag(pkh, xlim = c(0.4, 4.7), ylim = c(-0.1, 1.1))
+
+
+% @
+
+
 \section{More fungus: a collider}\label{fungus-collider}
 
 This example is modified from \citet[][p.\ 175]{rethinking_2020}. Suppose
@@ -1117,6 +1185,31 @@ Is there a way to decide? Yes, it might be possible to examine if you really nee
 to adjust for Z and, then, avoid adjusting for Z. See \citet{vanderweele2011},
 section 4 (p.\ 1409, and p.\ 1411 with the results of their simulations).
 
+\subsubsection{And what about adjusting for other effects of the cause?}\label{sec:effect-of-cause}
+
+What if things are like this?
+
+<<dag_zxy, results='hide', echo=FALSE>>=
+ccc2 <- dagitty("dag {
+Z <- X
+X -> Y
+}")
+@
+
+<<plot_dag_zxy, fig.width = 4, fig.height=.5, fig.lp='fig:', results = 'hide', echo=FALSE, fig.align = 'center', fig.cap='Cause of a cause.',out.width='8cm', fig.pos= "!h">>=
+coordinates(ccc2) <- list(x = c(Z = 1, X = 2, Y = 3),
+                          y = c(Z = 0, X = 0, Y = 0))
+
+drawdag(ccc2, xlim = c(0.5, 3.5), ylim = c(-.051, .051))
+## text(x = 2, y = 1.2, labels ="a)", cex = 1.2)
+@
+
+Same answer as before: adjusting for $Z$ does not add bias, but increases standard error. If $Z$ is highly correlated with $X$, standard error can increase a lot. And you could diagnose this using variance inflation factors.
+
+Additional comments in section \ref{sec:backdoor-cause-cause}.
+
+
+
 \subsection{The cause of the cause and bias amplification}\label{amplification}
 
 Now consider the DAG (U is an unmeasured variable) in Figure \ref{fig:plot_dag_bias_amp}:
@@ -1543,7 +1636,49 @@ the backdoor criterion relative to (X, Y) if no node in Z is a descendant of X,
 and Z blocks every path between X and Y that contains an arrow into X.
 \end{quoting}
 
+Notice that this criterion excludes variables that are descendants of $X$ (similar to Section 7.2 and 7.3, pp.\ 85 and ff., of \citet{hernan2020}.) whereas the one from Morgan \& Winship only excludes from $Z$ descendants of $X$ on the path to $Y$. What gives? The second criterion is sufficient, but not necessary.
 
+
+\subsubsection{Backdoor, the cause of the cause, and the effect of the cause}\label{sec:backdoor-cause-cause}
+
+This refers to examples in \qref{cause-of-cause} and \qref{sec:effect-of-cause}. How does the backdoor criterion affect this examples?
+
+As we said above, The sets in the backdoor criterion differ slightly between Morgan \& Winship and Pearl et al. Pearl excludes from those the variables that descend from the cause. Now, take $Z$ in \qref{cause-of-cause}. The backdoor criterion is a property of sets. The set $\{Z\}$ is not a descendant of $X$ on its path to $Y$, so it is not excluded according to Morgan \& Winship's criterion. Conditioning on $Z$ does not open any path, because $Z$ is not a collider. So all the backdoor paths stay blocked and, indeed, there were no backdoor paths to begin with in this DAG. So $Z$ is allowed by the strict criterion of Morgan \& Winship. But it is not needed. And it is not in the minimal adjustment set.
+
+The choice of not using $Z$ is, thus, not one that depends on the backdoor criterion, but on precision.
+
+
+Anticipating ourselves to the next section, we can use \texttt{dagitty} to check this:
+
+<<dagy1ccc>>=
+## Z -> X -> Y
+ccc <- dagitty("dag {
+Z -> X
+X -> Y
+}")
+
+adjustmentSets(ccc, type = "all",
+               exposure = "X", outcome = "Y")
+
+adjustmentSets(ccc, type = "minimal",
+               exposure = "X", outcome = "Y")
+
+
+## Elaboration of Z <- X -> Y with another
+## effect of the cause: Z2 <- X
+ccc3 <- dagitty("dag {
+Z <- X
+Z2 <- X
+X -> Y
+}")
+
+adjustmentSets(ccc3, type = "all",
+               exposure = "X", outcome = "Y")
+
+adjustmentSets(ccc3, type = "minimal",
+               exposure = "X", outcome = "Y")
+
+@
 
 
 \subsection{Software for this task?}
