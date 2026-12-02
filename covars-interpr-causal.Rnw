@@ -1189,14 +1189,14 @@ section 4 (p.\ 1409, and p.\ 1411 with the results of their simulations).
 
 What if things are like this?
 
-<<dag_zxy, results='hide', echo=FALSE>>=
+<<dag_zxy22, results='hide', echo=FALSE>>=
 ccc2 <- dagitty("dag {
 Z <- X
 X -> Y
 }")
 @
 
-<<plot_dag_zxy, fig.width = 4, fig.height=.5, fig.lp='fig:', results = 'hide', echo=FALSE, fig.align = 'center', fig.cap='Cause of a cause.',out.width='8cm', fig.pos= "!h">>=
+<<plot_dag_zxy22, fig.width = 4, fig.height=.5, fig.lp='fig:', results = 'hide', echo=FALSE, fig.align = 'center', fig.cap='Other effect of the cause.',out.width='8cm', fig.pos= "!h">>=
 coordinates(ccc2) <- list(x = c(Z = 1, X = 2, Y = 3),
                           y = c(Z = 0, X = 0, Y = 0))
 
@@ -1204,7 +1204,7 @@ drawdag(ccc2, xlim = c(0.5, 3.5), ylim = c(-.051, .051))
 ## text(x = 2, y = 1.2, labels ="a)", cex = 1.2)
 @
 
-Same answer as before: adjusting for $Z$ does not add bias, but increases standard error. If $Z$ is highly correlated with $X$, standard error can increase a lot. And you could diagnose this using variance inflation factors.
+Same answer as before: adjusting for $Z$ does not add bias, but increases standard error. If $Z$ is highly correlated with $X$, standard error can increase a lot. And you could diagnose this using variance inflation factors. Note also that an effect of the cause can become a collider on a path that leaves $X$ through an arrow out of $X$ (e.g., $X \rightarrow Z \leftarrow U \rightarrow Y$). That path is not a backdoor path, so checking only the backdoor paths would not detect the problem. As we will see in \qref{backdoor-criterion-using} the criterion by Pearl et al. for conditioning sets excludes all descendants of the cause and, thus, prevents this problem.
 
 Additional comments in section \ref{sec:backdoor-cause-cause}.
 
@@ -1636,19 +1636,30 @@ the backdoor criterion relative to (X, Y) if no node in Z is a descendant of X,
 and Z blocks every path between X and Y that contains an arrow into X.
 \end{quoting}
 
-Notice that this criterion excludes variables that are descendants of $X$ (similar to Section 7.2 and 7.3, pp.\ 85 and ff., of \citet{hernan2020}.) whereas the one from Morgan \& Winship only excludes from $Z$ descendants of $X$ on the path to $Y$. What gives? The second criterion is sufficient, but not necessary.
+Notice that this criterion excludes variables that are descendants of $X$ (similar to Sections 7.2 and 7.3, pp.\ 85 and ff., of \citet{hernan2020}) whereas the one from Morgan \& Winship only excludes from $Z$ descendants of $X$ on, or descending from variables on, the causal path to $Y$. What gives? Pearl's criterion is sufficient, but not necessary: it is safe, but slightly too restrictive, as we will see below. Condition 2 of Morgan \& Winship is taken from the more general ``adjustment criterion'' of Shpitser, VanderWeele, and Robins (2010); see footnote 7, p.\ 110, of \citet{morgan_counterfactuals_2015}, where they say that Pearl's original version of Condition 2 is ``overly strong''. But their Condition 1 only refers to backdoor paths, and conditioning on a descendant of $X$ can also open a path that is not a backdoor path, if that descendant is a collider (e.g., $X \rightarrow A \leftarrow U \rightarrow Y$). \citet{morgan_counterfactuals_2015} deal with these cases in the appendix to their chapter 4 (see p.\ 116), where they recognize descendants of the cause as colliders. %% Counter example to the M-W
+% - X → Y,
+% - W → X and W → Y, so W is a confounder and its path is the backdoor path,
+% - X → A ← U → Y, with U unobserved.
 
+% Take the set {W, A}. Condition 1 holds, because the only backdoor path (X ← W → Y) is blocked by W. The path X → A ← U → Y does not count as a backdoor path, because it starts with an arrow out of X. Condition 2 also holds, because A neither lies on the directed path X → Y nor descends from a variable on it other than X itself. So {W, A} passes both conditions. But conditioning on A, which is a collider, opens X → A ← U → Y, and the estimate is biased. I checked this with dagitty on a simpler version of the DAG, without W (so the set is just {A}): isAdjustmentSet returns FALSE for {A} and TRUE for the empty set.
+
+%The source of the gap is this. The adjustment criterion requires the set to block every non-causal path from X to Y, not only the backdoor paths. Their Condition 1 keeps the narrower wording "backdoor paths". A path like X → A ← U → Y starts with an arrow out of X, so it is not a backdoor path, and Condition 1 never checks it.
+%the path X → A ← U → Y  is a   non-causal path, when we do NOT condition on A. So it remains blocked. But if we condition   on A, it opens up.
 
 \subsubsection{Backdoor, the cause of the cause, and the effect of the cause}\label{sec:backdoor-cause-cause}
 
-This refers to examples in \qref{cause-of-cause} and \qref{sec:effect-of-cause}. How does the backdoor criterion affect this examples?
+This refers to examples in \qref{cause-of-cause} and \qref{sec:effect-of-cause}. How does the backdoor criterion affect these examples?
 
-As we said above, The sets in the backdoor criterion differ slightly between Morgan \& Winship and Pearl et al. Pearl excludes from those the variables that descend from the cause. Now, take $Z$ in \qref{cause-of-cause}. The backdoor criterion is a property of sets. The set $\{Z\}$ is not a descendant of $X$ on its path to $Y$, so it is not excluded according to Morgan \& Winship's criterion. Conditioning on $Z$ does not open any path, because $Z$ is not a collider. So all the backdoor paths stay blocked and, indeed, there were no backdoor paths to begin with in this DAG. So $Z$ is allowed by the strict criterion of Morgan \& Winship. But it is not needed. And it is not in the minimal adjustment set.
+% As we said above, The sets in the backdoor criterion differ slightly between Morgan \& Winship and Pearl et al. Pearl excludes from those the variables that descend from the cause.
+
+Take $Z$ in \qref{cause-of-cause}. The backdoor criterion is a property of sets. The set $\{Z\}$ is not a descendant of $X$ on its path to $Y$ (it is not a descendant of $X$ at all), so it is not excluded by either criterion. Conditioning on $Z$ does not open any path, because $Z$ is not a collider. So all the backdoor paths stay blocked and, indeed, there were no backdoor paths to begin with in this DAG. So $Z$ is allowed by either criterion. But it is not needed. And it is not in the minimal adjustment set.
+
+For the second case, \qref{sec:effect-of-cause}, $Z$ is a descendant of $X$, but not on its path to $Y$, so not excluded by the Morgan \& Winship criterion (but it would be, by Pearl's criterion).
 
 The choice of not using $Z$ is, thus, not one that depends on the backdoor criterion, but on precision.
 
 
-Anticipating ourselves to the next section, we can use \texttt{dagitty} to check this:
+Anticipating the next section, we can use \texttt{dagitty} to check this. \texttt{dagitty} does not use Pearl's criterion, but the adjustment criterion (the one from which Morgan \& Winship take their Condition 2); with option \texttt{type = 'all'} it lists all possible adjustment sets, accepting harmless descendants, and with \texttt{type = 'minimal'} just those needed (none, in this case).
 
 <<dagy1ccc>>=
 ## Z -> X -> Y
