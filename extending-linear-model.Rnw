@@ -203,6 +203,37 @@ In the standard and widely used \texttt{mgcv} package (the one by Simon Wood, th
 
 So we saw in section \ref{sec:mixed} how to extend the model when we focus on the dependencies in the error terms and in section \ref{sec:gam} how to extend it when we focus on the functional form of how $y$ depends on the $X$. And GAMs and mixed-effects models can be combined.
 
+
+
+\section{Generalized linear models (GLMs): extending what we put on the $Y$}
+\label{sec:GLMs}
+
+We wrote above:
+
+\[ \mathbf{y} = \mathbf{X} \bm{\beta} + \bm{\epsilon}
+\]
+
+Where the $\epsilon$ terms are normally distributed with mean 0 and some variance-covariance. Thus $E[y|\mathbf{x}]$, the expected value of $y$ for an individual with covariates $\mathbf{x}$, is a normal distribution of mean $\mu = \sum \beta_j x_{j} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
+
+What if our $y$s are binary variables, or counts, or categorical variables with four possible different values, or \ldots?
+
+This is where GLMs enter.  The key pieces are:
+\begin{itemize}
+\item The linear predictor, like in linear models: $\eta(\mathbf{x}) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
+\item The random component: what is the conditional or error distribution of $y$ given the predictors. GLMs allow the distribution of $y$ to be from different kinds of distributions. These include the exponential family of distributions, plus others. All of the Bernoulli, binomial, Poisson, negative binomial, and multinomial are in the exponential family. Thus, $y$ can be distributed as Bernoulli, binomial, Poisson, negative binomial, and multinomial, among other others.
+\item How the expected value of $y$ given the predictors, $E[y|\mathbf(x)]$, is related to the linear predictor, $\eta$. This is written as:
+  \[g(\mu(\mathbf(x))) = \eta(\mathbf(x))\]
+
+  $g$ is called the \textbf{link function}.
+
+  But it is sometimes more convenient to write:
+
+  \[\mu(\mathbf(x)) = g^{-1}\eta(\mathbf(x))\]
+
+\end{itemize}
+
+
+
 % \section{Session info and packages used}
 
 % This is the information about the version of R and packages used when
