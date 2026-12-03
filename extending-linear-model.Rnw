@@ -1,0 +1,202 @@
+%%\VignetteEngine{knitr::knitr}
+\synctex=1
+\documentclass[a4paper,11pt]{article}
+%% not if using BiocStyle
+%% \usepackage[authoryear,round,sort]{natbib}
+%% \usepackage{hyperref}
+%%\usepackage{geometry}
+%%\geometry{verbose,a4paper,tmargin=23mm,bmargin=26mm,lmargin=28mm,rmargin=28mm}
+\usepackage[margin=10pt,font=small,labelfont=bf,labelsep=endash]{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{numprint}
+\usepackage{wasysym}%% smileys. Always after amsmath, or redefined command error
+\usepackage{threeparttable}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+%\definecolor{light-gray}{gray}{0.72}
+%% \newcommand{\cyan}[1]{{\textcolor {cyan} {#1}}}
+%% \newcommand{\blu}[1]{{\textcolor {blue} {#1}}}
+%% \newcommand{\Burl}[1]{\blu{\url{#1}}}
+\newcommand{\red}[1]{{\textcolor {red} {#1}}}
+\newcommand{\Burl}[1]{{\textcolor{blue}{\url{#1}}}}
+%\usepackage{tikz}
+%\usetikzlibrary{arrows,shapes,positioning}
+\usepackage[utf8]{inputenc}
+%\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[copyright]{ccicons} %% for the CC license icons
+\usepackage{gitinfo2}
+
+\newcommand*{\myhref}[1]{\href{#1}{#1}}
+\newcommand*{\externalf}{{\textcolor{blue}{[See other file:] }}}
+
+
+%% I could not get the first \part to be after a \clearpage without it
+%%  giving weird errors.
+
+\newcommand*{\qref}[1]{\hyperref[{#1}]{\textit{``\nameref*{#1}'' (section \ref*{#1})}}}
+
+
+%% For using listings, so as to later produce HTML
+%% uncommented by the make-knitr-hmtl.sh script
+%%listings-knitr-html%%\usepackage{listings}
+%%listings-knitr-html%%\lstset{language=R}
+
+<<setup,include=FALSE,cache=FALSE>>=
+require(knitr)
+## library(patchSynctex)
+opts_knit$set(concordance = TRUE)
+opts_knit$set(stop_on_error = 2L)
+## next are for listings, to produce HTML
+##listings-knitr-html%%options(formatR.arrow = TRUE)
+##listings-knitr-html%%render_listings()
+
+## Wrapping of the R output, so that it does not run past the right
+## margin; see the comments in knitr-setup.R
+source("knitr-setup.R")
+@
+
+%% BiocStyle needs to be 1.2.0 or above
+<<packages,echo=FALSE,results='hide',message=FALSE>>=
+require(BiocStyle, quietly = TRUE)
+@
+<<style-knitr, eval=TRUE, echo=FALSE, results="asis">>=
+BiocStyle::latex()
+@
+%% Modify margins; must issue after BioC style
+%% \geometry{verbose,a4paper,tmargin=23mm,bmargin=23mm,lmargin=28mm,rmargin=28mm}
+
+\usepackage{titlesec}
+\titleformat{\part}[display]
+  {\itshape\rmfamily\raggedright}{\LARGE Part \thepart}{0mm}{\Huge}{}
+\titlespacing*{\part}{0mm}{30mm}{30mm}
+\titleclass{\part}{top}
+\newcommand\partbreak{\clearpage}
+
+
+
+
+\begin{document}
+
+%% Only takes effect after begin document
+%%listings-knitr-html%%<<listingfigdir,error=FALSE, include=FALSE, cache=FALSE>>=
+%%listings-knitr-html%%opts_chunk$set(fig.path = 'figures_html/listings-')
+%%listings-knitr-html%%@
+
+
+
+\bioctitle{Some basic statistics with R}
+
+\author{Ramon Diaz-Uriarte\\
+  Dept. Biochemistry, Universidad Aut\'onoma de Madrid \\
+  Instituto de Investigaciones Biom\'edicas Sols-Morreale (IIBM), UAM-CSIC\\
+  Madrid, Spain{\footnote{r.diaz@uam.es}} \\
+%% {\footnote{rdiaz02@gmail.com}} \\
+{\small \Burl{https://ligarto.org/rdiaz}} \\
+ }
+
+
+
+\date{\gitAuthorDate\ {\footnotesize (Release\gitRels: Rev: \gitAbbrevHash)}}
+
+
+
+\maketitle
+
+\tableofcontents
+
+\clearpage
+
+
+\section{License and copyright}\label{license}
+This work is Copyright, \copyright, 2026, Ramon Diaz-Uriarte,
+and is licensed under a \textbf{Creative Commons } Attribution-ShareAlike
+4.0 International License:
+\Burl{http://creativecommons.org/licenses/by-sa/4.0/}.
+
+\centerline \ccbysa
+
+All the original files for the document are available (again, under a
+Creative Commons license) from
+\Burl{https://github.com/rdiaz02/R-basic-stats}. (Note that in the github
+repo you will not see the PDF, or R files, nor many of the data files,
+since those are derived from the Rnw file).
+
+\section{Introduction}
+\label{sec:introduction}
+
+These are just quick, minimal pointers, of some of the terms mentioned at the end of R-basic-stats.pdf
+
+
+\section{Mixed-effects models, multilevel models}\label{sec:mixed}
+
+The linear model we have been using can be written, in matrix form, as
+
+\[ \mathbf{y} = \mathbf{X} \bm{\beta} + \bm{\epsilon}
+\]
+
+where $\mathbf{y}$ is a column vector of length $n$ (number of observations --- sample size), $\bm{\beta}$ is a column vector of length $p$ (number of parameters), $\mathbf{X}$ are the predictors (e.g., what we see with \texttt{model.matrix}).
+
+And, crucially:
+
+\[\bm{\epsilon} \sim N(\mathbf{0}, \sigma^2 \mathbf{I})
+\]
+
+where $\mathbf{I}$ is the identity matrix (with dimensions $n \times n$).
+
+This is just a way of saying: errors are normally distributed, with constant variance, \textbf{and independent}.
+
+
+
+What mixed-effects and multilevel models do is allow for different forms of ``non-independence''.
+
+We can have both fixed effects (e.g., the treatment assigned, drug A vs.\ drug B) and random effects, and the random effects induce a covariance between units in the same group or cluster. For example, we have patients in a sample of hospitals in Spain. Patients in different hospitals are assumed independent. Patients within the same hospital are not independent, because they share a common source of variation (the hospital); but, conditional on the hospital (i.e., once we account for the effect of the hospital), patients within a hospital are assumed independent.
+
+We can extend this to \textbf{hierarchical sources of variation} (hospitals within cities, cities within regions, regions within countries). We can have \textbf{crossed random effects}: different patients are assigned different doctors, who might work in different hospitals.
+
+\textbf{Split-plot} designs are also naturally accommodated in this framework (some treatments are applied at one level, others at another, nested level). A typical agricultural design, where these designs originated, is (this is an example used in Faraway's ``Extending the linear model''): we have a number of fields, where we apply the irrigation treatment (so irrigation is a whole-field treatment), and within each field, we divide it into two parts, where we plant one variety in each part. The random effect of field is shared by the two varieties planted in each of its two parts.
+
+\textbf{Repeated-measures} data are another form of non-independence: we have different subjects that are followed over time. The different subjects are independent, but the measures within a subject are not; and the way the measures are correlated with each other (their covariance) can be modeled to follow some specific patterns (e.g., covariance can decay to 0 exponentially with time).
+
+Data with \textbf{phylogenetic structure} (e.g., regression of brain size on body mass across species) is another structured form of non-independence (where the dependence is a function of phylogenetic distance).
+
+Many of these designs can be parameterized in different equivalent ways. A fairly general approach uses generalized least squares where, in essence, we move all the complications of the non-independence and the nesting to a single, possibly complicated, variance-covariance matrix, so the model above would be
+
+\[\bm{\epsilon} \sim N(\mathbf{0}, \bm{\Sigma})\]
+
+with $\bm{\Sigma}$ having possibly many non-zero entries that reflect those dependencies, crossed terms, decaying covariances, etc.
+
+Other approaches divide the model into pieces, for example the fixed effects, the random effects and their associated variance-covariance matrix, and the within-subject variance-covariance matrix, as in the linear mixed-effect model. Often times, different parameterizations lead to identical models, but some might be more natural for certain settings than others. When possible, I find it instructive and helpful for catching mistakes to parameterize the models in different ways.
+
+In a Bayesian framework these problems are often addressed without an explicit split into ``fixed'' vs ``random'' pieces, but rather we focus on modeling the different, often hierarchical, sources of variation.
+
+Another direction of extension, related to the above, is allowing for non-constant variance. This can be done in models where the units are independent, but where variance is not constant; thus, we no longer have $\sigma^2 \mathbf{I}$, but rather different units could have different variances, and still 0 terms in the off-diagonal. Or this can be added to models that also have complex non-independencies.
+
+We won't say anything else here. The key idea is that we no longer think of ``independent error terms'' but rather recognize that there are sources of variation/data collection procedures that can lead to complex patterns of non-independence.
+
+Bibliographic references, with details about R (and other) software, are in ``R-basic-stats.pdf''.
+
+
+% \section{Session info and packages used}
+
+% This is the information about the version of R and packages used when
+% producing this document:
+% <<echo=FALSE,results='hide',error=FALSE>>=
+% options(width = 60)
+% @
+
+% <<>>=
+% sessionInfo()
+% @
+
+
+\end{document}
+
+%%% Local Variables:
+%%% TeX-master: t
+%%% ispell-local-dictionary: "en_US"
+%%% coding: utf-8
+%%% End:
