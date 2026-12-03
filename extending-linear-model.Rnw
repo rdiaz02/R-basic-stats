@@ -131,7 +131,7 @@ since those are derived from the Rnw file).
 These are just quick, minimal pointers, of some of the terms mentioned at the end of R-basic-stats.pdf
 
 
-\section{Mixed-effects models, multilevel models}\label{sec:mixed}
+\section{Mixed-effects models, multilevel models: ``flexible variance-covariances''}\label{sec:mixed}
 
 The linear model we have been using can be written, in matrix form, as
 
@@ -179,6 +179,29 @@ We won't say anything else here. The key idea is that we no longer think of ``in
 
 Bibliographic references, with details about R (and other) software, are in ``R-basic-stats.pdf''.
 
+
+\section{Generalized additive models: ``flexible dependencies on the X''}\label{sec:gam}
+
+Generalized additive models (GAMs) focus mainly on extending the functional form of the dependence. Instead of
+
+\[y = \beta_0 + \sum_{j=1}^{j=p} \beta_j X_j+ \epsilon\]
+
+we write
+
+\[y = \beta_0 + \sum_{j=1}^{j=p} f_j(X_j) + \epsilon .\]
+
+
+Sometimes interactions are included via $f_{ij}(X_i, X_j)$ (though the general approach with GAMs is often ``start modeling with flexible functions for each X if you can, and only add interactions if you really need them'').
+
+And what are those $f_j$?  Often, they are splines. And what are splines? (Most) Splines are smooth curves that are built by connecting polynomial fits. For example, cubic splines are piecewise cubic polynomials that are connected at the end of the intervals. And why is this useful? Because they allow us to model complex dependencies while minimizing the problems of the polynomial going wild, and they also let us decide how much smoothing or wiggliness we want.
+
+In the classic smoothing spline, the splines are piecewise cubic polynomials, smooth at the knots. We put a knot at (almost) every data point, so the curve could follow the data exactly. And then, we add a penalty for bending. The penalty (not the number of knots) decides how wiggly the curve ends up.%\footnote{The penalty penalizes the second order derivative of the smooth function. Larger second derivatives mean less smooth, more wiggly, functions.}
+
+In the standard and widely used \texttt{mgcv} package (the one by Simon Wood, the author of \textit{Generalized additive models, 2nd ed}, CRC Press), the idea is the same, but, to save computation, each $f_j$ is not built from one piece per data point. By default, it is built from about 10 basic curves\footnote{With the default in \texttt{mgcv} (a ``thin plate regression spline''), these are a constant, a straight line, and eight increasingly wiggly curves. Each of the wiggly ones is a combination of the cubic pieces of the smoothing spline (one per data point), chosen so that, together, they approximate that smoothing spline as well as possible with so few curves.} (the number is set with the argument \texttt{k}), and, again, a penalty for bending decides how wiggly the curve ends up. So \texttt{k} only needs to be large enough to allow for the wiggliness we might need.
+
+\section{GAMs with flexible error structure}\label{sec:gam-and-mixed}
+
+So we saw in section \ref{sec:mixed} how to extend the model when we focus on the dependencies in the error terms and in section \ref{sec:gam} how to extend it when we focus on the functional form of how $y$ depends on the $X$. And GAMs and mixed-effects models can be combined.
 
 % \section{Session info and packages used}
 
