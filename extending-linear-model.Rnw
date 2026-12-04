@@ -144,7 +144,7 @@ What mixed-effects and multilevel models do is allow for different forms of ``no
 
 We can have both fixed effects (e.g., the treatment assigned, drug A vs.\ drug B) and random effects, and the random effects induce a covariance between units in the same group or cluster. For example, we have patients in a sample of hospitals in Spain. Patients in different hospitals are assumed independent. Patients within the same hospital are not independent, because they share a common source of variation (the hospital); but, conditional on the hospital (i.e., once we account for the effect of the hospital), patients within a hospital are assumed independent.
 
-We can extend this to \textbf{hierarchical sources of variation} (hospitals within cities, cities within regions, regions within countries). We can have \textbf{crossed random effects}: different patients are assigned different doctors, who might work in different hospitals.
+We can extend this to \textbf{hierarchical sources of variation} (hospitals within cities, cities within regions, regions within countries). We can have \textbf{crossed random effects}: different patients are assigned different doctors, and the same doctor might work in several hospitals (so doctors are not nested within hospitals).
 
 \textbf{Split-plot} designs are also naturally accommodated in this framework (some treatments are applied at one level, others at another, nested level). A typical agricultural design, where these designs originated, is (this is an example used in Faraway's ``Extending the linear model with R, 2nd ed''): we have a number of fields, where we apply the irrigation treatment (so irrigation is a whole-field treatment), and within each field, we divide it into two parts, where we plant one variety in each part. The random effect of field is shared by the two varieties planted in each of its two parts.
 
@@ -162,7 +162,7 @@ Other approaches divide the model into pieces, for example the fixed effects, th
 
 In a Bayesian framework these problems are often addressed without an explicit split into ``fixed'' vs ``random'' pieces, but rather we focus on modeling the different, often hierarchical, sources of variation.
 
-Another direction of extension, related to the above, is allowing for non-constant variance. This can be done in models where the units are independent, but where variance is not constant; thus, we no longer have $\sigma^2 \mathbf{I}$, but rather different units could have different variances, and still 0 terms in the off-diagonal. Or this can be added to models that also have complex non-independencies.
+Another direction of extension, related to the above, is allowing for \textbf{non-constant variance}. This can be done in models where the units are independent, but where variance is not constant; thus, we no longer have $\sigma^2 \mathbf{I}$, but rather different units could have different variances, and still 0 terms in the off-diagonal. Or this can be added to models that also have complex non-independencies.
 
 We won't say anything else here. The key idea is that we no longer think of ``independent error terms'' but rather recognize that there are sources of variation/data collection procedures that can lead to complex patterns of non-independence.
 
@@ -245,7 +245,7 @@ In R, we often fit GLMs using the \texttt{glm} function. We specify the \texttt{
 
 Suppose we have some data that we think we can reasonably model as binomial. (If $Y$ has a binomial distribution, and the probability of success per trial is $\pi$ and we carry out $N$ trials, $P(Y = y) = \binom{N}{y} \pi^y (1 - \pi)^{(N-y)}$. The mean of $Y$ is $N \pi$ and its variance is $N \pi (1 - \pi)$; the mean of the proportion of successes, $Y/N$, is $\pi$ and its variance is $\pi (1 - \pi)/N$).
 
-For example, we model $\pi$, the probability that a tumor responds to therapy, as a function of  some variables, the $x$'s, we have measured (e.g., gene expression in some genes, or some combination of drugs, or both, or \ldots). We want to relate $\pi_i$, the probability that unit $i$ responds to therapy, to its vector of $x$'s, the $\mathbf{x}$.\footnote{I am lumping here Bernoulli and binomial. A Bernoulli trial is a binomial trial of size 1. If the $i$'s above are patients and this is an observational study, we would most likely have data on ``did patient $i$ respond to therapy?'' as a Yes/No answer (maybe coded as 1 or 0). If we had, instead, exposed a certain number, $N_i$, of experimental units to some experimental condition, as given by the $\mathbf{x}_i$, then we would have some units that responded and some that did not respond; here, the observed proportion, $\frac{\text{number that responded to therapy}}{N_i}$, is an estimate of $\pi_i$.}
+For example, we model $\pi$, the probability that a tumor responds to therapy, as a function of  some variables, the $x$'s, we have measured (e.g., gene expression in some genes, or some combination of drugs, or both, or \ldots). We want to relate $\pi_i$, the probability that unit $i$ responds to therapy, to its vector of $x$'s, the $\mathbf{x}$.\footnote{I am lumping here Bernoulli and binomial. A Bernoulli trial is a binomial trial of size 1. If the $i$'s above are patients and this is an observational study, we would most likely have data on ``did patient $i$ respond to therapy?'' as a Yes/No answer (maybe coded as 1 or 0). If we had, instead, exposed a certain number, $N_k$, of experimental units to experimental condition $k$, as given by $\mathbf{x}_k$ (now the index is a condition, not a unit), then we would have some units that responded and some that did not respond; here, the observed proportion, $\frac{\text{number that responded to therapy}}{N_k}$, is an estimate of $\pi_k$, the probability that a unit under condition $k$ responds. What matters here is not whether the study is observational or experimental, but whether several units share exactly the same $\mathbf{x}$: if they do, we can group them and count how many responded.}
 
 When our data follow a binomial distribution, we often use the logit link, the sixth line of the table --- though the probit and complementary log-log are sometimes also used.
 
@@ -304,7 +304,7 @@ This is a sensible model:
 so
 \[\log(E[ca]) = \log(cells) + X \beta\]
 
-The coefficient for $\log(cells)$ is 1. $\log(cells)$ is an offset. We want to model the rate of abnormalities, and for a given fixed rate, the number of abnormalities increases, multiplicatively, with the number of cells.
+The coefficient for $\log(cells)$ is 1. $\log(cells)$ is an offset. We want to model the rate of abnormalities, and for a given fixed rate, the expected number of abnormalities is proportional to the number of cells (twice the cells, twice the expected number of abnormalities).
 
 % Many similar examples can be found (or constructed) if we think of insurance claims. Faraway has one (pp.~179) and Dobson \& Barnett, in ``An introduction to generalized linear models, 4th ed'' (CRC press) another. If we are modeling the number of insurance claims, $claims$ in cars as a function of some $x$'s (car's brand name, kilometers, bonus, etc) we can write:
 
@@ -340,7 +340,7 @@ Again: the offset is something with coefficient fixed at 1. Why don't we model t
 \label{sec:negat-binom}
 
 Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different from (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$, until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until we get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R we get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\lambda$, where the $\lambda$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
- The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger.
+ The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger. A larger $\theta$ means less extra variance, and as $\theta$ grows the negative binomial approaches the Poisson. (Careful: I think DESeq2 and edgeR call ``dispersion'' the inverse, $\alpha = 1/\theta$, and write the variance as $\mu + \alpha \mu^2$; there, a larger dispersion means more extra variance.)
 
 What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM.}.
 
@@ -349,8 +349,8 @@ In R, we can fit negative binomial models using the function \texttt{glm.nb} fro
 
 
 
-\subsection{GLMs cover a wider range of $Y$s}
-GLMs provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC):
+\subsection{GLMs, and their extensions, cover a wider range of $Y$s}
+GLMs, and their extensions, provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC); its last rows (survival analysis, generalized estimating equations, multilevel models) are extensions of GLMs:
 
 
 \begin{figure}[h!]
