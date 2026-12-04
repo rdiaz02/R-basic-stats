@@ -1,44 +1,47 @@
 %%\VignetteEngine{knitr::knitr}
 \synctex=1
-\documentclass[a4paper,11pt]{article}
-%% not if using BiocStyle
-%% \usepackage[authoryear,round,sort]{natbib}
-%% \usepackage{hyperref}
-%%\usepackage{geometry}
-%%\geometry{verbose,a4paper,tmargin=23mm,bmargin=26mm,lmargin=28mm,rmargin=28mm}
-\usepackage[margin=10pt,font=small,labelfont=bf,labelsep=endash]{caption}
-\usepackage{amsmath}
-\usepackage{amssymb}
+\documentclass[a4paper,12pt]{article}
+%% Same look as covars-interpr-causal.Rnw (no BiocStyle)
+\usepackage{graphics}
+\usepackage{graphicx}
+\usepackage{amssymb,amsfonts,amsmath,amsbsy}
 \usepackage{bm}
-\usepackage{numprint}
-\usepackage{wasysym}%% smileys. Always after amsmath, or redefined command error
-\usepackage{threeparttable}
-\usepackage{array}
+\usepackage{geometry}
+\geometry{verbose,a4paper,tmargin=28mm,bmargin=28mm,lmargin=30mm,rmargin=30mm}
+\usepackage{setspace}
+\singlespacing
 \usepackage{url}
+\usepackage{nameref}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+%% Carlito: free clone of Calibri (same metrics), very readable on screen
+\usepackage[sfdefault,lf]{carlito}
+\usepackage[T1]{fontenc}
+\usepackage{wasysym}%% smileys. Always after amsmath, or redefined command error
+\usepackage[small]{caption}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks = true,
+  citecolor=  black,
+  linkcolor = {blue},
+  filecolor = cyan %% controls color of external ref, if used
+}
 \usepackage{xcolor}
-%\definecolor{light-gray}{gray}{0.72}
-%% \newcommand{\cyan}[1]{{\textcolor {cyan} {#1}}}
-%% \newcommand{\blu}[1]{{\textcolor {blue} {#1}}}
-%% \newcommand{\Burl}[1]{\blu{\url{#1}}}
 \newcommand{\red}[1]{{\textcolor {red} {#1}}}
 \newcommand{\Burl}[1]{{\textcolor{blue}{\url{#1}}}}
-%\usepackage{tikz}
-%\usetikzlibrary{arrows,shapes,positioning}
-\usepackage[utf8]{inputenc}
-%\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
 \usepackage[copyright]{ccicons} %% for the CC license icons
 \usepackage{gitinfo2}
 
 \newcommand*{\myhref}[1]{\href{#1}{#1}}
 \newcommand*{\externalf}{{\textcolor{blue}{[See other file:] }}}
 
-
-%% I could not get the first \part to be after a \clearpage without it
-%%  giving weird errors.
-
 \newcommand*{\qref}[1]{\hyperref[{#1}]{\textit{``\nameref*{#1}'' (section \ref*{#1})}}}
 
+\setlength{\parskip}{0.35em}
+%% Allow a bit more stretch so lines with long words or code do not
+%% run past the right margin
+\setlength{\emergencystretch}{2em}
 
 %% For using listings, so as to later produce HTML
 %% uncommented by the make-knitr-hmtl.sh script
@@ -57,27 +60,10 @@ opts_knit$set(stop_on_error = 2L)
 ## Wrapping of the R output, so that it does not run past the right
 ## margin; see the comments in knitr-setup.R
 source("knitr-setup.R")
+## with 30 mm margins and Courier, code at \normalsize would only fit
+## about 64 characters per line; \small fits the 68 we can produce
+opts_chunk$set(size = "small")
 @
-
-%% BiocStyle needs to be 1.2.0 or above
-<<packages,echo=FALSE,results='hide',message=FALSE>>=
-require(BiocStyle, quietly = TRUE)
-@
-<<style-knitr, eval=TRUE, echo=FALSE, results="asis">>=
-BiocStyle::latex()
-@
-%% Modify margins; must issue after BioC style
-%% \geometry{verbose,a4paper,tmargin=23mm,bmargin=23mm,lmargin=28mm,rmargin=28mm}
-
-\usepackage{titlesec}
-\titleformat{\part}[display]
-  {\itshape\rmfamily\raggedright}{\LARGE Part \thepart}{0mm}{\Huge}{}
-\titlespacing*{\part}{0mm}{30mm}{30mm}
-\titleclass{\part}{top}
-\newcommand\partbreak{\clearpage}
-
-
-
 
 \begin{document}
 
@@ -88,7 +74,7 @@ BiocStyle::latex()
 
 
 
-\bioctitle{Some basic statistics with R}
+\title{Extending the linear model: some quick pointers}
 
 \author{Ramon Diaz-Uriarte\\
   Dept. Biochemistry, Universidad Aut\'onoma de Madrid \\
@@ -128,7 +114,7 @@ since those are derived from the Rnw file).
 \section{Introduction}
 \label{sec:introduction}
 
-These are just quick, minimal pointers, of some of the terms mentioned at the end of R-basic-stats.pdf
+These are just quick, minimal pointers, of some of the terms mentioned at the end of R-basic-stats.pdf.
 
 
 \section{Mixed-effects models, multilevel models: ``flexible variance-covariances''}\label{sec:mixed}
@@ -177,7 +163,7 @@ Another direction of extension, related to the above, is allowing for non-consta
 
 We won't say anything else here. The key idea is that we no longer think of ``independent error terms'' but rather recognize that there are sources of variation/data collection procedures that can lead to complex patterns of non-independence.
 
-Bibliographic references, with details about R (and other) software, are in ``R-basic-stats.pdf''.
+Bibliographic references, with details about R (and other) software, are in ``R-basic-stats.pdf''. In R these models are fitted, among others, with packages \texttt{lme4}, \texttt{nlme}, and \texttt{glmmTMB}.  Bayesian packages include \texttt{brms}, \texttt{rstanarm},  \texttt{R-INLA} and \texttt{MCMCglmm}.
 
 
 \section{Generalized additive models: ``flexible dependencies on the X''}\label{sec:gam}
@@ -208,30 +194,174 @@ So we saw in section \ref{sec:mixed} how to extend the model when we focus on th
 \section{Generalized linear models (GLMs): extending what we put on the $Y$}
 \label{sec:GLMs}
 
+\subsection{GLMs: the three key pieces}
+
 We wrote above:
 
 \[ \mathbf{y} = \mathbf{X} \bm{\beta} + \bm{\epsilon}
 \]
 
-Where the $\epsilon$ terms are normally distributed with mean 0 and some variance-covariance. Thus $E[y|\mathbf{x}]$, the expected value of $y$ for an individual with covariates $\mathbf{x}$, is a normal distribution of mean $\mu = \sum \beta_j x_{j} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
+Where the $\epsilon$ terms are normally distributed with mean 0 and some variance-covariance. Thus, for an individual with covariates $\mathbf{x}$, $y$ is normally distributed with mean $E[y|\mathbf{x}]$ (the expected value of $y$ for an individual with covariates $\mathbf{x}$), and $E[y|\mathbf{x}] = \mu(\mathbf{x}) = \sum \beta_j x_{j} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
 
 What if our $y$s are binary variables, or counts, or categorical variables with four possible different values, or \ldots?
 
 This is where GLMs enter.  The key pieces are:
 \begin{itemize}
-\item The linear predictor, like in linear models: $\eta(\mathbf{x}) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
-\item The random component: what is the conditional or error distribution of $y$ given the predictors. GLMs allow the distribution of $y$ to be from different kinds of distributions. These include the exponential family of distributions, plus others. All of the Bernoulli, binomial, Poisson, negative binomial, and multinomial are in the exponential family. Thus, $y$ can be distributed as Bernoulli, binomial, Poisson, negative binomial, and multinomial, among other others.
-\item How the expected value of $y$ given the predictors, $E[y|\mathbf(x)]$, is related to the linear predictor, $\eta$. This is written as:
-  \[g(\mu(\mathbf(x))) = \eta(\mathbf(x))\]
+\item The linear predictor, like in linear models: $\eta(\mathbf{x}) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$. This we have used already in all our linear models, so this is not new.
+\item The distribution of the response or the random component: what is the conditional or error distribution of $Y$ given the predictors. GLMs allow the distribution of $Y$ to be from different kinds of distributions. These include the exponential family of distributions, plus others. All of the binomial, Poisson, negative binomial (when its dispersion parameter is fixed), and multinomial are in the exponential family. Thus, $Y$ can be distributed as binomial, Poisson, negative binomial, and multinomial, among many others.\footnote{In R, multinomial responses are not fitted with \texttt{glm}, but with, for example, \texttt{multinom} from the \texttt{nnet} package or with the \texttt{VGAM} package.}
+\item How the expected value of $y$ given the predictors, $E[y|\mathbf{x}]$, is related to the linear predictor, $\eta$. To simplify notation below, we can write $\mu(\mathbf{x}) = E[y|\mathbf{x}]$ (which we just did above).
 
-  $g$ is called the \textbf{link function}.
+  Back to how $\mu(\mathbf{x})$ and $\eta(\mathbf{x})$ are related.
+
+
+  This is written as:
+  \[g(\mu(\mathbf{x})) = \eta(\mathbf{x})\]
+
+  $g$ is called the \textbf{link function}. So there is a function of the mean that can be modeled as a linear combination of the $x$'s. With our ``usual linear models'' that function of the mean was the identity: it was the mean itself that was a linear combination of the $x$'s.
 
   But it is sometimes more convenient to write:
 
-  \[\mu(\mathbf(x)) = g^{-1}\eta(\mathbf(x))\]
+  \[\mu(\mathbf{x}) = g^{-1}(\eta(\mathbf{x}))\]
 
+  where $g^{-1}$ is the \textbf{inverse link function} (and sometimes ``the mean function'').
 \end{itemize}
 
+Before we give some examples, this is part of Table 6.1 from Fox \& Weisberg's ``An R companion to applied regression, 3rd ed'' (2019, Sage):
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{table-6-1-fox-weisberg.png}
+  \centering
+    \caption{\label{fig:table-6-1-fox-weisberg}Part of Table 6.1 from Fox \& Weisberg's ``An R companion to applied regression, 3rd ed'' (2019, Sage). }
+\end{figure}
+
+
+In R, we often fit GLMs using the \texttt{glm} function. We specify the \texttt{family} and that, by default, uses a specific link (e.g., logit for binomial) but for some families we can specify other links (e.g., probit: \texttt{family = binomial(link = "probit")}). With \texttt{rstanarm} we use \texttt{stan\_glm}.
+
+\subsection{Binomial $y$s and the logit link}\label{sec:bin}
+
+Suppose we have some data that we think we can reasonably model as binomial. (If $Y$ has a binomial distribution, and the probability of success per trial is $\pi$ and we carry out $n$ trials, $P(Y = y) = \binom{n}{y} \pi^y (1 - \pi)^{(n-y)}$. The mean of $Y$ is $n \pi$ and its variance is $n \pi (1 - \pi)$; the mean of the proportion of successes, $Y/n$, is $\pi$ and its variance is $\pi (1 - \pi)/n$).
+
+For example, $\pi$, the probability that a tumor responds to therapy, as a function of  some variables, the $x$'s, we have measured (e.g., gene expression in some genes, or some combination of drugs, or both, or \ldots). We want to relate $\pi_i$, the probability that unit $i$ responds to therapy, to its vector of $x$'s, the $\mathbf{x}$.\footnote{I am lumping here Bernoulli and binomial. A Bernoulli trial is a binomial trial of size 1. If the $i$s above are patients and this is an observational study, we would most likely have data on ``did patient $i$ respond to therapy?'' as a Yes/No answer (maybe coded as 1 or 0). If we had, instead, exposed a certain number, $n_i$, experimental units to some experimental condition, as given by the $\mathbf{x}_i$, then we would have some units that responded and some that did not respond; here, the observed proportion, $\frac{\text{number that responded to therapy}}{n_i}$, is an estimate of $\pi_i$.}
+
+When our data follow a binomial distribution, we often use the logit link, the sixth line of the table --- though the probit and complementary log-log are sometimes also used.
+
+In other words we use this model, where we express $g(\mu) = \eta$:
+
+\begin{equation}
+\log(\frac{\pi(\mathbf{x})}{1-\pi(\mathbf{x})}) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p
+\label{eq:bin-lin}
+\end{equation}
+
+where $\pi$ is the probability of success of that binomial (the mean of the proportion $Y/n$). If we were modeling, say, the probability of gaining a mutation as a function of some covariates, that $\pi$ would be that probability. The expression on the left, $\log(\frac{\pi}{1-\pi})$, is also the log of the odds.
+
+That model is equivalent to writing this (now we use the inverse link expression):
+
+\begin{equation}
+\pi = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p)}}
+\label{eq:bin-inv}
+\end{equation}
+
+
+ A linear function like $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ can return values that are negative, positive, 0, \ldots; anything between $(-\infty, +\infty)$. But $\pi$, a probability, must be between 0 and 1. Equation \ref{eq:bin-inv} maps that $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ to a value that must be between 0 and 1.
+
+Similarly, when we write eq.~\ref{eq:bin-lin}, the logit function ($\log(\frac{\pi}{1-\pi})$) takes the $\pi$ and maps it to a value in the range $(-\infty, +\infty)$.
+
+
+\subsection{The Poisson $y$s and the log link}\label{sec:pois}
+
+The Poisson distribution is often used to model count data. If $Y$ has a Poisson distribution with mean (or rate) $\mu$, we have $ P(Y = y) = \frac{\mu^y\ e^{-\mu}}{y!}$.  The mean and the variance are the same.
+
+Using RNA-seq, we have measured the raw integer counts of a gene in some samples, under different experimental conditions (that we encode in the $x$s).   In Fig.~\ref{fig:table-6-1-fox-weisberg}, line 2, we find the usual link function for this type of data.
+
+Remember counts can only be 0 or larger.  This is what we are saying:
+
+\[\log(\mu) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p\]
+
+
+where we map $\mu$, a positive number, in $(0, \infty)$, to $(-\infty, \infty)$.
+
+Equivalently, we are doing this:
+
+\[\mu = e^{\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p}\]
+
+which ensures $\mu$ is positive.
+
+
+\subsubsection{The offset}\label{sec:offset}
+
+First, some simple examples, not related to sequencing data.
+
+The first is modified from Faraway's ``Extending the linear model with R, 2nd ed'' (pp.~90 and ff.). We are modeling the effect of gamma radiation (our $x$s) on chromosomal abnormalities, $ca$. We expose a certain number of cells, $cells$ to different doses, where $cells$ differ between conditions.
+
+This is a sensible model:
+
+\[\log(E[ca]/cells) = X \beta\]
+
+so
+\[\log(E[ca]) = \log(cells) + X \beta\]
+
+The coefficient for $\log(cells)$ is 1. $\log(cells)$ is an offset. We want to model the rate of abnormalities, and for a given fixed rate, the number of abnormalities increases, multiplicatively, with the number of cells.
+
+% Many similar examples can be found (or constructed) if we think of insurance claims. Faraway has one (pp.~179) and Dobson \& Barnett, in ``An introduction to generalized linear models, 4th ed'' (CRC press) another. If we are modeling the number of insurance claims, $claims$ in cars as a function of some $x$'s (car's brand name, kilometers, bonus, etc) we can write:
+
+% \[log(claims) = log \mathrm(number of policies) + X \beta\]
+
+Fox \& Weisberg, ``An R companion to applied Regression, 3rd ed'' provide a different example that might give additional intuition. We are modeling visits to the doctor for people with some covariates $\mathbf{x}$. Now, we say ``the number of visits to the doctor, over a fixed period of time, by an individual with covariates $\mathbf{x}$ follows a Poisson distribution with parameter (or mean) $\mu(\mathbf{x})$''. But we do not observe every individual. Instead, we have the total number of visits made by $n$ individuals with covariates $\mathbf{x}$. In this case, the number of visits over the set of $n$ individuals follows a Poisson with mean (or rate) $n \times \mu$.
+
+Therefore, when we fit the model to that aggregated data we write
+
+\[\log(n \, \mu(\mathbf{x})) = \log n + x \beta \]
+
+
+
+% Thus, the total number of visits for the $n$ individuals that share covariates $\mathbf{x}$ is $n \times \mu $
+
+% \[\mu(\mathbf{x}) = n e^{}\]
+
+% Other examples include (Faraway, p.~ 287) number of seizers with offset being the log of observation time
+
+What about the sequencing data?
+
+\begin{itemize}
+\item We measure reads, $y$ (analogous to the doctor visits), of a gene $g$ in sample $j$.
+\item Instead of $n$ we have sequencing depth or library size, $s_j$.
+\item We want to estimate the expression of $g$ in sample $j$, accounting for the difference in depth.
+\end{itemize}
+
+\[\log(\mu_{gj}) = \log s_j + x_j \beta_g\]
+
+Again: the offset is something with coefficient fixed at 1. Why don't we model the ratio?  Because it would return non-integer data and break the relationship between variance and rate (or mean): we would treat estimates with noise that come from small samples or small sequencing depth as if they provided the same information as counts from much deeper sequencing (five visits to the doctor out of 10 patients carry less information than 500 visits out of 1000 patients --- ditto for sequencing depth).
+
+\subsection{{Negative binomial for count data}}
+\label{sec:negat-binom}
+
+Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$ until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until you get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R you get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\mu$, where the $\mu$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
+ The negative binomial has two parameters, the mean, $\mu$, and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger.
+
+What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM}.
+
+
+In R, you can fit negative binomial models using the function \texttt{glm.nb} from the \texttt{MASS} package. If using \texttt{rstanarm}, one uses the same \texttt{stan\_glm} with argument \texttt{family = neg\_binomial\_2}.
+
+
+
+\subsection{GLMs cover a wider range of $Y$s}
+GLMs provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's, ``An introduction to generalized linear models, 4th ed'' (2018, CRC):
+
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{dobson-table-1.1.png}
+  \centering
+  % \includegraphics[width=0.9\textwidth]{table-6-2-fox-weisberg.png}
+  \caption{\label{fig:table-2-1-dobson}Table 1.1 from Dobson \& Barnett's, ``An introduction to generalized linear models, 4th ed'' (2018, CRC). }
+\end{figure}
+
+
+\section{GLMs + mixed effects? GAMs with non-normal responses?}\label{others}
+
+The \texttt{mgcv} package accepts \texttt{family} to fit generalized additive models (i.e., additive models with non-normal responses) and also fits generalized additive mixed models (GAMMs). There are also GLMMs (generalized linear mixed models). For frequentist inference \texttt{lme4} and \texttt{glmmTMB} fit GLMMs; Bayesian multilevel generalized models can be fit with \texttt{rstanarm}, \texttt{brms}, \texttt{R-INLA} and \texttt{MCMCglmm}, among others; the first three also fit GAMs. Bayesian approaches for mixed models can sometimes be ``(...) rewarding even for non-Bayesians'' (Faraway, p.~xiii of ``Extending the linear model with R, 2nd ed'').  For GLMs, a usual example is how easily Bayesian modeling avoids the problem of perfect separation in logistic regression.
 
 
 % \section{Session info and packages used}
