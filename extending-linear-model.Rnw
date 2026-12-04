@@ -19,6 +19,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{wasysym}%% smileys. Always after amsmath, or redefined command error
 \usepackage[small]{caption}
+%% Section titles ragged right, so long titles are not stretched
+\usepackage[raggedright]{titlesec}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -38,7 +40,11 @@
 
 \newcommand*{\qref}[1]{\hyperref[{#1}]{\textit{``\nameref*{#1}'' (section \ref*{#1})}}}
 
-\setlength{\parskip}{0.35em}
+%% Paragraphs separated by space, not indented (as in the BiocStyle
+%% version), so text after a display equation does not look like a
+%% new paragraph
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
 %% Allow a bit more stretch so lines with long words or code do not
 %% run past the right margin
 \setlength{\emergencystretch}{2em}
@@ -92,7 +98,8 @@ opts_chunk$set(size = "small")
 
 \maketitle
 
-\tableofcontents
+%% No paragraph space between the entries of the table of contents
+{\setlength{\parskip}{0pt}\tableofcontents}
 
 \clearpage
 
@@ -352,7 +359,7 @@ GLMs provide a unified way to analyze data with different distributions using a 
 
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.9\textwidth]{dobson-table-1.1.png}
+  \includegraphics[width=0.9\textwidth,height=0.7\textheight,keepaspectratio]{dobson-table-1.1.png}
   \centering
   % \includegraphics[width=0.9\textwidth]{table-6-2-fox-weisberg.png}
   \caption{\label{fig:table-2-1-dobson}Table 1.1 from Dobson \& Barnett's, ``An introduction to generalized linear models, 4th ed'' (2018, CRC). }
