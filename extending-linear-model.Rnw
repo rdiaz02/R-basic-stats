@@ -317,6 +317,19 @@ For one individual, our model is $\log(\mu(\mathbf{x})) = x \beta$. Therefore, w
 \[\log(N \, \mu(\mathbf{x})) = \log N + x \beta \]
 
 
+Finally, from Dunn \& Smyth's ``Generalized Linear Models With Examples in R'' (2018, Springer), pp.~229 and ff.: ``In some applications, the linear predictor contains a term that requires no estimation, which is called an offset. The offset can be viewed as a term $\beta_j x_{ji}$ in the linear predictor for which $\beta_j$ is known \textit{a priori}.
+For example,  consider modelling the annual number of hospital births in various cities to facilitate resource planning. The annual number of births is discrete, so a Poisson distribution may be appropriate. However, the expected annual number of births $\mu_i$ in city $i$ depends on the given populations $P_i$ of the city, since cities with larger population would be expected to have more births each year (...). The number of births per unit of population, assuming a logarithmic link function, can be modelled using the systematic component
+
+\[\log(\mu/P) = \eta\]
+
+for the linear predictor $\eta$. Rearranging to model $\mu$:
+
+\[\log(\mu) = \log P + \eta\]
+
+\noindent The first term in the systematic component $\log P$ is completely known: nothing needs to be estimated. The term $\log P$ is called an \textit{offset}. Offsets commonly appear in Poisson GLMs, but may appear in any GLM.''
+
+(Dunn \& Smyth contains a wealth of other examples of offsets).
+
 
 % Thus, the total number of visits for the $N$ individuals that share covariates $\mathbf{x}$ is $N \times \mu $
 
@@ -340,7 +353,7 @@ Again: the offset is something with coefficient fixed at 1. Why don't we model t
 \label{sec:negat-binom}
 
 Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different from (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$, until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until we get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R we get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\lambda$, where the $\lambda$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
- The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger. A larger $\theta$ means less extra variance, and as $\theta$ grows the negative binomial approaches the Poisson. (Careful: I think DESeq2 and edgeR call ``dispersion'' the inverse, $\alpha = 1/\theta$, and write the variance as $\mu + \alpha \mu^2$; there, a larger dispersion means more extra variance.)
+The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger. A larger $\theta$ means less extra variance, and as $\theta$ grows the negative binomial approaches the Poisson. Be careful, though: I think DESeq2 and edgeR call ``dispersion'' the inverse, $\alpha = 1/\theta$, and write the variance as $\mu + \alpha \mu^2$; there, a larger dispersion means more extra variance.  These two parameterizations are also explained in Dunn \& Smyth, pp.~399 and 400. Smyth is one of the authors of edgeR, so this all makes sense --- just be careful what you are referring to when you say ``dispersion''.
 
 What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM.}.
 
@@ -348,9 +361,11 @@ What is the rationale with sequencing data for the negative binomial? That the r
 In R, we can fit negative binomial models using the function \texttt{glm.nb} from the \texttt{MASS} package. If using \texttt{rstanarm}, we use the same \texttt{stan\_glm} with argument \texttt{family = neg\_binomial\_2}.
 
 
+Finally, note that overdispersion, but also the much less common underdispersion, can be approached in Poisson models  using quasi-Poisson models. Under- and overdispersion can also occur in binomial models (but not with binary, 0/1, responses). % (E.g., see Sections  9.8, and 10.5 and ff.\ of Dunn \& Smyth for overdispersion, negative binomial, and quasi-Poisson.)
+
 
 \subsection{GLMs, and their extensions, cover a wider range of $Y$s}
-GLMs, and their extensions, provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC); its last rows (survival analysis, generalized estimating equations, multilevel models) are extensions of GLMs:
+GLMs, and their extensions, provide a unified way to analyze data with different distributions using a common framework. As an example, Fig.~\ref{fig:table-2-1-dobson} shows Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC); its last rows (survival analysis, generalized estimating equations, multilevel models) are extensions of GLMs.
 
 
 \begin{figure}[h!]
@@ -366,6 +381,10 @@ GLMs, and their extensions, provide a unified way to analyze data with different
 
 In section \ref{sec:gam} we wrote the GAMs with the same ``$y = \ldots + \epsilon$'' form as the linear model. But GAMs are not limited to normal responses: as in GLMs, we can have binomial, Poisson, etc., responses, and then it is a function of the mean that is modeled with the smooth functions: $g(\mu(\mathbf{x})) = \beta_0 + \sum_{j=1}^{j=p} f_j(x_j)$. The \texttt{mgcv} package accepts \texttt{family} to fit these models, and also fits generalized additive mixed models (GAMMs). There are also GLMMs (generalized linear mixed models). For frequentist inference \texttt{lme4} and \texttt{glmmTMB} fit GLMMs; Bayesian multilevel generalized models can be fit with \texttt{rstanarm}, \texttt{brms}, \texttt{R-INLA} and \texttt{MCMCglmm}, among others; the first three also fit GAMs. Bayesian approaches for mixed models can sometimes be ``(...) rewarding even for non-Bayesians'' (Faraway, p.~xiii of ``Extending the linear model with R, 2nd ed'').  For GLMs, a usual Bayesian example is how a weakly informative prior can avoid the problem of perfect separation in logistic regression.
 
+
+\section{Issues when fitting these models and diagnostics}\label{issues}
+
+A solid understanding of ANOVAs and multiple regression is important before we start fitting these more complex models. Many regression diagnostics can be harder to apply (for example, some regression diagnostics with binary responses, where we might want to use quantile residuals --- strongly recommended by Dunn \& Smyth's ``Generalized Linear Models With Examples in R'', Springer) and the models can fail in several different additional ways.
 
 % \section{Session info and packages used}
 
