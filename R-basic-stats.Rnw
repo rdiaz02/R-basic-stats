@@ -8223,7 +8223,7 @@ necessarily through R Commander) there is a wide variety of procedures
 implemented. To begin with, look at the great book by Fox and Weisberg ``An R
 companion to applied regression'' (now in its third edition) and Faraway's
 ``Linear models with R'' (in its second edition). Take also a look at chapters 6
-and 7 of Dalgaard's ``Introductory statistics with R'' and chapters 8 and 9 of
+and 7 of Dalgaard's ``Introductory statistics with R''  and chapters 8 and 9 of
 Kabakoff's ``R in action''. The on-line book ``ANOVA and Mixed Models: A Short
 Intro Using R'' (\Burl{https://stat.ethz.ch/~meier/teaching/anova/index.html})
 includes ANOVA and mixed models, and includes discussion of experimental designs
@@ -8239,10 +8239,13 @@ models that you might want to use with your own data.
 
 A few more details about additional references:
 
+I'd start taking a look again at Dalgaard's ``Introductory statistics with R, 2nd ed''. Starting from m,ultiple regression in ch.~11, it then covers in few pages from logistic regression to survival analysis and Poisson regression (chapters 11 to 15); it does not cover other models that the references below cover, nor does it have the same depth in each of the topics, but it gives a fantastic overview in just a few pages. For the topics it covers, this is often where I go first to make sure I am not missing something obvious and basic in the forest of more subtle issues.
 
-For mixed effects models, I'd start with Fox and Weisberg's (2018, Sage) ``An R companion to applied regression, 3rd ed.''  and Faraway's (2016, CRC Press) ``Extending the linear model with R: Generalized linear, mixed effects and nonparametric regression models, second edition''.  Mixed effects models are also covered in more detail and with different (and, for an applied user, possibly helpfully complementary) perspectives in West, Welch, and Ga{\l}ecki (2022, CRC Press) ``Linear Mixed Models. A Practical Guide Using Statistical Software, 3rd ed.'' ; Ga{\l}ecki and Burzykowski (2013, Springer) `` Linear mixed-effects models using R: A step-by-step approach'', and Zuur, Ieno, Walker, Saveliev, and Smith (2009, Springer) ``Mixed effects models and extensions in ecology with R''.
 
-The book by Gelman and Hill (2007, Cambridge Univ.~Press) ``Data analysis using regression and multilevel hierarchical models'' provides a Bayesian perspective on multilevel models. The more recent Gelman, Hill, Vehtari (2020, Cambridge Univ.~Press) ``Regression and other stories''  keeps the Bayesian perspective and covers, in addition to ``the usual multiple regression'', causal inference, generalized linear models, and some multilevel models.
+For mixed effects models, I'd start with Fox and Weisberg's (2018, Sage) ``An R companion to applied regression, 3rd ed.''  and Faraway's (2016, CRC Press) ``Extending the linear model with R: Generalized linear, mixed effects and nonparametric regression models, second edition''.  Mixed effects models are also covered in more detail and with different (and, for an applied user, possibly helpfully complementary) perspectives in West, Welch, and Ga{\l}ecki (2022, CRC Press) ``Linear Mixed Models. A Practical Guide Using Statistical Software, 3rd ed.'' ; Ga{\l}ecki and Burzykowski (2013, Springer) `` Linear mixed-effects models using R: A step-by-step approach'', and Zuur, Ieno, Walker, Saveliev, and Smith (2009, Springer) ``Mixed effects models and extensions in ecology with R''.  Zuur et al.'s scope is really wide (its coverage including generalized additive mixed models) and nicely complements  Faraway (also wide scope) and Fox \& Weisberg (which does not cover some of the models of the previous too, but includes more detail for others); these are the three books I reach for most often;  West et al.~ and Ga{\l}ecki and Burzykowski I consult for specific questions about specific models.
+
+The book by Gelman and Hill (2007, Cambridge Univ.~Press) ``Data analysis using regression and multilevel hierarchical models'' provides a Bayesian perspective on multilevel models. The more recent Gelman, Hill, Vehtari (2020, Cambridge Univ.~Press) ``Regression and other stories''  keeps the Bayesian perspective and covers, in addition to ``the usual multiple regression'', causal inference, generalized linear models, and a modicum of multilevel models.  Johnson, Ott, and Dogucu's ``Bayes Rules!'' (2022, CRC) has a thorough coverage of linear model fitting, including logistic and Poisson and negative binomial models and five chapters on multi-level models. More pointers to the Bayesian literatures will be provided in class in a separate document.
+
 
 For generalized additive models, S.\ Wood's ``Generalized Additive Models: An Introduction with R, 2nd ed'' (Chapman \& Hall) is probably a good place to start.
 
