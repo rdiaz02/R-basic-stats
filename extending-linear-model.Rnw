@@ -112,16 +112,12 @@ and is licensed under a \textbf{Creative Commons } Attribution-ShareAlike
 
 \centerline \ccbysa
 
-All the original files for the document are available (again, under a
-Creative Commons license) from
-\Burl{https://github.com/rdiaz02/R-basic-stats}. (Note that in the github
-repo you will not see the PDF, or R files, nor many of the data files,
-since those are derived from the Rnw file).
+All the original files for the document are available (again, under a Creative Commons license) from \Burl{https://github.com/rdiaz02/R-basic-stats}. (Note that in the github repo you will not see the PDF, or R files, nor many of the data files, since those are derived from the Rnw file). The exceptions are Figures \ref{fig:table-6-1-fox-weisberg} and \ref{fig:table-2-1-dobson}: they are taken from the books cited in their captions, they are not covered by the Creative Commons license, and, because of copyright, they are not in the github repo.
 
 \section{Introduction}
 \label{sec:introduction}
 
-These are just quick, minimal pointers, of some of the terms mentioned at the end of R-basic-stats.pdf.
+These are just quick, minimal pointers to some of the terms mentioned at the end of R-basic-stats.pdf.
 
 
 \section{Mixed-effects models, multilevel models: ``flexible variance-covariances''}\label{sec:mixed}
@@ -131,7 +127,7 @@ The linear model we have been using can be written, in matrix form, as
 \[ \mathbf{y} = \mathbf{X} \bm{\beta} + \bm{\epsilon}
 \]
 
-where $\mathbf{y}$ is a column vector of length $n$ (number of observations --- sample size), $\bm{\beta}$ is a column vector of length $p$ (number of parameters), $\mathbf{X}$ are the predictors (e.g., what we see with \texttt{model.matrix}).
+where $\mathbf{y}$ is a column vector of length $n$ (number of observations --- sample size), $\bm{\beta}$ is a column vector of length $p + 1$ (the intercept and the coefficients of the $p$ predictors), $\mathbf{X}$ are the predictors (e.g., what we see with \texttt{model.matrix}).
 
 And, crucially:
 
@@ -150,11 +146,11 @@ We can have both fixed effects (e.g., the treatment assigned, drug A vs.\ drug B
 
 We can extend this to \textbf{hierarchical sources of variation} (hospitals within cities, cities within regions, regions within countries). We can have \textbf{crossed random effects}: different patients are assigned different doctors, who might work in different hospitals.
 
-\textbf{Split-plot} designs are also naturally accommodated in this framework (some treatments are applied at one level, others at another, nested level). A typical agricultural design, where these designs originated, is (this is an example used in Faraway's ``Extending the linear model''): we have a number of fields, where we apply the irrigation treatment (so irrigation is a whole-field treatment), and within each field, we divide it into two parts, where we plant one variety in each part. The random effect of field is shared by the two varieties planted in each of its two parts.
+\textbf{Split-plot} designs are also naturally accommodated in this framework (some treatments are applied at one level, others at another, nested level). A typical agricultural design, where these designs originated, is (this is an example used in Faraway's ``Extending the linear model with R, 2nd ed''): we have a number of fields, where we apply the irrigation treatment (so irrigation is a whole-field treatment), and within each field, we divide it into two parts, where we plant one variety in each part. The random effect of field is shared by the two varieties planted in each of its two parts.
 
 \textbf{Repeated-measures} data are another form of non-independence: we have different subjects that are followed over time. The different subjects are independent, but the measures within a subject are not; and the way the measures are correlated with each other (their covariance) can be modeled to follow some specific patterns (e.g., covariance can decay to 0 exponentially with time).
 
-Data with \textbf{phylogenetic structure} (e.g., regression of brain size on body mass across species) is another structured form of non-independence (where the dependence is a function of phylogenetic distance).
+Data with \textbf{phylogenetic structure} (e.g., regression of brain size on body mass across species) are another structured form of non-independence (where the dependence is a function of phylogenetic distance).
 
 Many of these designs can be parameterized in different equivalent ways. A fairly general approach uses generalized least squares where, in essence, we move all the complications of the non-independence and the nesting to a single, possibly complicated, variance-covariance matrix, so the model above would be
 
@@ -162,7 +158,7 @@ Many of these designs can be parameterized in different equivalent ways. A fairl
 
 with $\bm{\Sigma}$ having possibly many non-zero entries that reflect those dependencies, crossed terms, decaying covariances, etc.
 
-Other approaches divide the model into pieces, for example the fixed effects, the random effects and their associated variance-covariance matrix, and the within-subject variance-covariance matrix, as in the linear mixed-effect model. Often times, different parameterizations lead to identical models, but some might be more natural for certain settings than others. When possible, I find it instructive and helpful for catching mistakes to parameterize the models in different ways.
+Other approaches divide the model into pieces, for example the fixed effects, the random effects and their associated variance-covariance matrix, and the within-subject variance-covariance matrix, as in the linear mixed-effects model. Often times, different parameterizations lead to identical models, but some might be more natural for certain settings than others. When possible, I find it instructive and helpful for catching mistakes to parameterize the models in different ways.
 
 In a Bayesian framework these problems are often addressed without an explicit split into ``fixed'' vs ``random'' pieces, but rather we focus on modeling the different, often hierarchical, sources of variation.
 
@@ -208,14 +204,14 @@ We wrote above:
 \[ \mathbf{y} = \mathbf{X} \bm{\beta} + \bm{\epsilon}
 \]
 
-Where the $\epsilon$ terms are normally distributed with mean 0 and some variance-covariance. Thus, for an individual with covariates $\mathbf{x}$, $y$ is normally distributed with mean $E[y|\mathbf{x}]$ (the expected value of $y$ for an individual with covariates $\mathbf{x}$), and $E[y|\mathbf{x}] = \mu(\mathbf{x}) = \sum \beta_j x_{j} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$.
+where the $\epsilon$ terms are normally distributed with mean 0 and some variance-covariance. Thus, for an individual with covariates $\mathbf{x}$, $y$ is normally distributed with mean $E[y|\mathbf{x}]$ (the expected value of $y$ for an individual with covariates $\mathbf{x}$), and $E[y|\mathbf{x}] = \mu(\mathbf{x}) = \sum_{j=0}^{j=p} \beta_j x_{j} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ (with $x_0 = 1$).
 
 What if our $y$s are binary variables, or counts, or categorical variables with four possible different values, or \ldots?
 
 This is where GLMs enter.  The key pieces are:
 \begin{itemize}
 \item The linear predictor, like in linear models: $\eta(\mathbf{x}) = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$. This we have used already in all our linear models, so this is not new.
-\item The distribution of the response or the random component: what is the conditional or error distribution of $Y$ given the predictors. GLMs allow the distribution of $Y$ to be from different kinds of distributions. These include the exponential family of distributions, plus others. All of the binomial, Poisson, negative binomial (when its dispersion parameter is fixed), and multinomial are in the exponential family. Thus, $Y$ can be distributed as binomial, Poisson, negative binomial, and multinomial, among many others.\footnote{In R, multinomial responses are not fitted with \texttt{glm}, but with, for example, \texttt{multinom} from the \texttt{nnet} package or with the \texttt{VGAM} package.}
+\item The distribution of the response or the random component: what is the conditional or error distribution of $Y$ given the predictors. GLMs allow the distribution of $Y$ to be from different kinds of distributions. These include the exponential family of distributions, plus others. All of the normal, binomial, Poisson, negative binomial (when its dispersion parameter is fixed), and multinomial are in the exponential family. Thus, $Y$ can be distributed as binomial, Poisson, negative binomial, and multinomial, among many others.\footnote{In R, multinomial responses are not fitted with \texttt{glm}, but with, for example, \texttt{multinom} from the \texttt{nnet} package or with the \texttt{VGAM} package.} With a normal $Y$ and the identity link (see below), we are back to our usual linear models: they are a special case of GLMs.
 \item How the expected value of $y$ given the predictors, $E[y|\mathbf{x}]$, is related to the linear predictor, $\eta$. To simplify notation below, we can write $\mu(\mathbf{x}) = E[y|\mathbf{x}]$ (which we just did above).
 
   Back to how $\mu(\mathbf{x})$ and $\eta(\mathbf{x})$ are related.
@@ -247,9 +243,9 @@ In R, we often fit GLMs using the \texttt{glm} function. We specify the \texttt{
 
 \subsection{Binomial $y$s and the logit link}\label{sec:bin}
 
-Suppose we have some data that we think we can reasonably model as binomial. (If $Y$ has a binomial distribution, and the probability of success per trial is $\pi$ and we carry out $n$ trials, $P(Y = y) = \binom{n}{y} \pi^y (1 - \pi)^{(n-y)}$. The mean of $Y$ is $n \pi$ and its variance is $n \pi (1 - \pi)$; the mean of the proportion of successes, $Y/n$, is $\pi$ and its variance is $\pi (1 - \pi)/n$).
+Suppose we have some data that we think we can reasonably model as binomial. (If $Y$ has a binomial distribution, and the probability of success per trial is $\pi$ and we carry out $N$ trials, $P(Y = y) = \binom{N}{y} \pi^y (1 - \pi)^{(N-y)}$. The mean of $Y$ is $N \pi$ and its variance is $N \pi (1 - \pi)$; the mean of the proportion of successes, $Y/N$, is $\pi$ and its variance is $\pi (1 - \pi)/N$).
 
-For example, $\pi$, the probability that a tumor responds to therapy, as a function of  some variables, the $x$'s, we have measured (e.g., gene expression in some genes, or some combination of drugs, or both, or \ldots). We want to relate $\pi_i$, the probability that unit $i$ responds to therapy, to its vector of $x$'s, the $\mathbf{x}$.\footnote{I am lumping here Bernoulli and binomial. A Bernoulli trial is a binomial trial of size 1. If the $i$s above are patients and this is an observational study, we would most likely have data on ``did patient $i$ respond to therapy?'' as a Yes/No answer (maybe coded as 1 or 0). If we had, instead, exposed a certain number, $n_i$, experimental units to some experimental condition, as given by the $\mathbf{x}_i$, then we would have some units that responded and some that did not respond; here, the observed proportion, $\frac{\text{number that responded to therapy}}{n_i}$, is an estimate of $\pi_i$.}
+For example, we model $\pi$, the probability that a tumor responds to therapy, as a function of  some variables, the $x$'s, we have measured (e.g., gene expression in some genes, or some combination of drugs, or both, or \ldots). We want to relate $\pi_i$, the probability that unit $i$ responds to therapy, to its vector of $x$'s, the $\mathbf{x}$.\footnote{I am lumping here Bernoulli and binomial. A Bernoulli trial is a binomial trial of size 1. If the $i$'s above are patients and this is an observational study, we would most likely have data on ``did patient $i$ respond to therapy?'' as a Yes/No answer (maybe coded as 1 or 0). If we had, instead, exposed a certain number, $N_i$, of experimental units to some experimental condition, as given by the $\mathbf{x}_i$, then we would have some units that responded and some that did not respond; here, the observed proportion, $\frac{\text{number that responded to therapy}}{N_i}$, is an estimate of $\pi_i$.}
 
 When our data follow a binomial distribution, we often use the logit link, the sixth line of the table --- though the probit and complementary log-log are sometimes also used.
 
@@ -260,7 +256,7 @@ In other words we use this model, where we express $g(\mu) = \eta$:
 \label{eq:bin-lin}
 \end{equation}
 
-where $\pi$ is the probability of success of that binomial (the mean of the proportion $Y/n$). If we were modeling, say, the probability of gaining a mutation as a function of some covariates, that $\pi$ would be that probability. The expression on the left, $\log(\frac{\pi}{1-\pi})$, is also the log of the odds.
+where $\pi$ is the probability of success of that binomial (the mean of the proportion $Y/N$). If we were modeling, say, the probability of gaining a mutation as a function of some covariates, that $\pi$ would be that probability. The expression on the left, $\log(\frac{\pi}{1-\pi})$, is also the log of the odds.
 
 That model is equivalent to writing this (now we use the inverse link expression):
 
@@ -270,7 +266,7 @@ That model is equivalent to writing this (now we use the inverse link expression
 \end{equation}
 
 
- A linear function like $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ can return values that are negative, positive, 0, \ldots; anything between $(-\infty, +\infty)$. But $\pi$, a probability, must be between 0 and 1. Equation \ref{eq:bin-inv} maps that $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ to a value that must be between 0 and 1.
+ A linear function like $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ can return values that are negative, positive, 0, \ldots; anything in $(-\infty, +\infty)$. But $\pi$, a probability, must be between 0 and 1. Equation \ref{eq:bin-inv} maps that $\beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p$ to a value that must be between 0 and 1.
 
 Similarly, when we write eq.~\ref{eq:bin-lin}, the logit function ($\log(\frac{\pi}{1-\pi})$) takes the $\pi$ and maps it to a value in the range $(-\infty, +\infty)$.
 
@@ -279,7 +275,7 @@ Similarly, when we write eq.~\ref{eq:bin-lin}, the logit function ($\log(\frac{\
 
 The Poisson distribution is often used to model count data. If $Y$ has a Poisson distribution with mean (or rate) $\mu$, we have $ P(Y = y) = \frac{\mu^y\ e^{-\mu}}{y!}$.  The mean and the variance are the same.
 
-Using RNA-seq, we have measured the raw integer counts of a gene in some samples, under different experimental conditions (that we encode in the $x$s).   In Fig.~\ref{fig:table-6-1-fox-weisberg}, line 2, we find the usual link function for this type of data.
+Using RNA-seq, we have measured the raw integer counts of a gene in some samples, under different experimental conditions (that we encode in the $x$'s).   In Fig.~\ref{fig:table-6-1-fox-weisberg}, line 2, we find the usual link function for this type of data.
 
 Remember counts can only be 0 or larger.  This is what we are saying:
 
@@ -299,7 +295,7 @@ which ensures $\mu$ is positive.
 
 First, some simple examples, not related to sequencing data.
 
-The first is modified from Faraway's ``Extending the linear model with R, 2nd ed'' (pp.~90 and ff.). We are modeling the effect of gamma radiation (our $x$s) on chromosomal abnormalities, $ca$. We expose a certain number of cells, $cells$ to different doses, where $cells$ differ between conditions.
+The first is modified from Faraway's ``Extending the linear model with R, 2nd ed'' (pp.~90 and ff.). We are modeling the effect of gamma radiation (our $x$'s) on chromosomal abnormalities, $ca$. We expose a certain number of cells, $cells$, to different doses, where $cells$ differs between conditions.
 
 This is a sensible model:
 
@@ -314,15 +310,15 @@ The coefficient for $\log(cells)$ is 1. $\log(cells)$ is an offset. We want to m
 
 % \[log(claims) = log \mathrm(number of policies) + X \beta\]
 
-Fox \& Weisberg, ``An R companion to applied Regression, 3rd ed'' provide a different example that might give additional intuition. We are modeling visits to the doctor for people with some covariates $\mathbf{x}$. Now, we say ``the number of visits to the doctor, over a fixed period of time, by an individual with covariates $\mathbf{x}$ follows a Poisson distribution with parameter (or mean) $\mu(\mathbf{x})$''. But we do not observe every individual. Instead, we have the total number of visits made by $n$ individuals with covariates $\mathbf{x}$. In this case, the number of visits over the set of $n$ individuals follows a Poisson with mean (or rate) $n \times \mu$.
+Fox \& Weisberg, ``An R companion to applied regression, 3rd ed'', provide a different example that might give additional intuition. We are modeling visits to the doctor for people with some covariates $\mathbf{x}$. Now, we say ``the number of visits to the doctor, over a fixed period of time, by an individual with covariates $\mathbf{x}$ follows a Poisson distribution with parameter (or mean) $\mu(\mathbf{x})$''. But we do not observe every individual. Instead, we have the total number of visits made by $N$ individuals with covariates $\mathbf{x}$. In this case, the number of visits over the set of $N$ individuals follows a Poisson with mean (or rate) $N \times \mu$.
 
-Therefore, when we fit the model to that aggregated data we write
+For one individual, our model is $\log(\mu(\mathbf{x})) = x \beta$. Therefore, when we fit the model to those aggregated data, where the mean is $N \, \mu(\mathbf{x})$, we write\footnote{Fox \& Weisberg (section 6.11.3) write this equation as $\log[\mu(\mathbf{x})] = \eta(\mathbf{x}) + \log N$: in their equations $\mu(\mathbf{x})$ is the mean of the total number of visits of the $N$ individuals (what we write here as $N \, \mu(\mathbf{x})$), not the mean of one individual. It is the same model.}\nopagebreak
 
-\[\log(n \, \mu(\mathbf{x})) = \log n + x \beta \]
+\[\log(N \, \mu(\mathbf{x})) = \log N + x \beta \]
 
 
 
-% Thus, the total number of visits for the $n$ individuals that share covariates $\mathbf{x}$ is $n \times \mu $
+% Thus, the total number of visits for the $N$ individuals that share covariates $\mathbf{x}$ is $N \times \mu $
 
 % \[\mu(\mathbf{x}) = n e^{}\]
 
@@ -331,30 +327,30 @@ Therefore, when we fit the model to that aggregated data we write
 What about the sequencing data?
 
 \begin{itemize}
-\item We measure reads, $y$ (analogous to the doctor visits), of a gene $g$ in sample $j$.
-\item Instead of $n$ we have sequencing depth or library size, $s_j$.
-\item We want to estimate the expression of $g$ in sample $j$, accounting for the difference in depth.
+\item We measure reads, $y$ (analogous to the doctor visits), of a gene $i$ in sample $j$.
+\item Instead of $N$ we have sequencing depth or library size, $s_j$.
+\item We want to estimate the expression of $i$ in sample $j$, accounting for the difference in depth.
 \end{itemize}
 
-\[\log(\mu_{gj}) = \log s_j + x_j \beta_g\]
+\[\log(\mu_{ij}) = \log s_j + x_j \beta_i\]
 
-Again: the offset is something with coefficient fixed at 1. Why don't we model the ratio?  Because it would return non-integer data and break the relationship between variance and rate (or mean): we would treat estimates with noise that come from small samples or small sequencing depth as if they provided the same information as counts from much deeper sequencing (five visits to the doctor out of 10 patients carry less information than 500 visits out of 1000 patients --- ditto for sequencing depth).
+Again: the offset is something with coefficient fixed at 1. Why don't we model the ratio?  Because it would return non-integer data and break the relationship between variance and rate (or mean): we would treat estimates with noise that come from small samples or small sequencing depth as if they provided the same information as counts from much deeper sequencing (five visits to the doctor made by 10 patients carry less information than 500 visits made by 1000 patients --- ditto for sequencing depth).
 
 \subsection{{Negative binomial for count data}}
 \label{sec:negat-binom}
 
-Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$ until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until you get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R you get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\mu$, where the $\mu$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
- The negative binomial has two parameters, the mean, $\mu$, and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger.
+Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different from (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$, until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until we get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R we get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\lambda$, where the $\lambda$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
+ The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger.
 
-What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM}.
+What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM.}.
 
 
-In R, you can fit negative binomial models using the function \texttt{glm.nb} from the \texttt{MASS} package. If using \texttt{rstanarm}, one uses the same \texttt{stan\_glm} with argument \texttt{family = neg\_binomial\_2}.
+In R, we can fit negative binomial models using the function \texttt{glm.nb} from the \texttt{MASS} package. If using \texttt{rstanarm}, we use the same \texttt{stan\_glm} with argument \texttt{family = neg\_binomial\_2}.
 
 
 
 \subsection{GLMs cover a wider range of $Y$s}
-GLMs provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's, ``An introduction to generalized linear models, 4th ed'' (2018, CRC):
+GLMs provide a unified way to analyze data with different distributions using a common framework. As an example, this is Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC):
 
 
 \begin{figure}[h!]
@@ -362,13 +358,13 @@ GLMs provide a unified way to analyze data with different distributions using a 
   \includegraphics[width=0.9\textwidth,height=0.7\textheight,keepaspectratio]{dobson-table-1.1.png}
   \centering
   % \includegraphics[width=0.9\textwidth]{table-6-2-fox-weisberg.png}
-  \caption{\label{fig:table-2-1-dobson}Table 1.1 from Dobson \& Barnett's, ``An introduction to generalized linear models, 4th ed'' (2018, CRC). }
+  \caption{\label{fig:table-2-1-dobson}Table 1.1 from Dobson \& Barnett's ``An introduction to generalized linear models, 4th ed'' (2018, CRC). }
 \end{figure}
 
 
 \section{GLMs + mixed effects? GAMs with non-normal responses?}\label{others}
 
-The \texttt{mgcv} package accepts \texttt{family} to fit generalized additive models (i.e., additive models with non-normal responses) and also fits generalized additive mixed models (GAMMs). There are also GLMMs (generalized linear mixed models). For frequentist inference \texttt{lme4} and \texttt{glmmTMB} fit GLMMs; Bayesian multilevel generalized models can be fit with \texttt{rstanarm}, \texttt{brms}, \texttt{R-INLA} and \texttt{MCMCglmm}, among others; the first three also fit GAMs. Bayesian approaches for mixed models can sometimes be ``(...) rewarding even for non-Bayesians'' (Faraway, p.~xiii of ``Extending the linear model with R, 2nd ed'').  For GLMs, a usual example is how easily Bayesian modeling avoids the problem of perfect separation in logistic regression.
+In section \ref{sec:gam} we wrote the GAMs with the same ``$y = \ldots + \epsilon$'' form as the linear model. But GAMs are not limited to normal responses: as in GLMs, we can have binomial, Poisson, etc., responses, and then it is a function of the mean that is modeled with the smooth functions: $g(\mu(\mathbf{x})) = \beta_0 + \sum_{j=1}^{j=p} f_j(x_j)$. The \texttt{mgcv} package accepts \texttt{family} to fit these models, and also fits generalized additive mixed models (GAMMs). There are also GLMMs (generalized linear mixed models). For frequentist inference \texttt{lme4} and \texttt{glmmTMB} fit GLMMs; Bayesian multilevel generalized models can be fit with \texttt{rstanarm}, \texttt{brms}, \texttt{R-INLA} and \texttt{MCMCglmm}, among others; the first three also fit GAMs. Bayesian approaches for mixed models can sometimes be ``(...) rewarding even for non-Bayesians'' (Faraway, p.~xiii of ``Extending the linear model with R, 2nd ed'').  For GLMs, a usual example is how easily Bayesian modeling avoids the problem of perfect separation in logistic regression.
 
 
 % \section{Session info and packages used}
