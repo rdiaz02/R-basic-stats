@@ -8077,12 +8077,12 @@ We will pretend there is a response variable, called ``Y'', two groups (``g1'' a
 and another variable, called ``X''. X might be some reporter protein, or
 something that can be taken as a proxy for cell volume, etc.
 
-This is a table from Curran-Everett's paper with possible ``Y'' and ``X'':
+Fig.~\ref{curran} shows a table from Curran-Everett's paper with possible ``Y'' and ``X'':
 
 
 \begin{figure}[h!]
   \hspace*{-45pt}\includegraphics[width=0.80\paperwidth,keepaspectratio]{curran-everett-f1.png}
-  \caption{\label{curran} Table 1 from Curran-Everett, D. (2013). Explorations in statistics: The analysis of ratios and normalized data. \textit{Advances in Physiology Education}, 37(3), 213-219. \Burl{https://doi.org/10.1152/advan.00053.2013}.}
+  \caption{\label{curran} \textbf{Table 1 from Curran-Everett, D. (2013).} Explorations in statistics: The analysis of ratios and normalized data. \textit{Advances in Physiology Education}, 37(3), 213-219. \Burl{https://doi.org/10.1152/advan.00053.2013}.}
 
 \end{figure}
 
