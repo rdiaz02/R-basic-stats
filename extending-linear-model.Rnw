@@ -1,4 +1,10 @@
-%%\VignetteEngine{knitr::knitr}
+%% FIXME: I need to work on the splines section.
+%% I really need to read Zuur and Wood and Harrell once more and see if
+%% this can be explained better.
+%% Claude created a figure, and did much rewording after my prodding
+%% for additional clarity, etc. But I might as well just comment it out, since this is already too much. Or move to an appendix.
+
+%% \VignetteEngine{knitr::knitr}
 \synctex=1
 \documentclass[a4paper,12pt]{article}
 %% Same look as covars-interpr-causal.Rnw (no BiocStyle)
@@ -184,9 +190,94 @@ Sometimes interactions are included via $f_{ij}(X_i, X_j)$ (though the general a
 
 And what are those $f_j$?  Often, they are splines. And what are splines? (Most) Splines are smooth curves that are built by connecting polynomial fits. For example, cubic splines are piecewise cubic polynomials that are connected at the end of the intervals. And why is this useful? Because they allow us to model complex dependencies while minimizing the problems of the polynomial going wild, and they also let us decide how much smoothing or wiggliness we want.
 
-In the classic smoothing spline, the splines are piecewise cubic polynomials, smooth at the knots. We put a knot at (almost) every data point, so the curve could follow the data exactly. And then, we add a penalty for bending. The penalty (not the number of knots) decides how wiggly the curve ends up.%\footnote{The penalty penalizes the second order derivative of the smooth function. Larger second derivatives mean less smooth, more wiggly, functions.}
+And how do we fit such a curve? With a device that takes us back to the linear model. We could fit a cubic polynomial with a linear model: we would add two columns, $x^2$ and $x^3$, to the model matrix, and the fitted curve would be $\beta_0 + \beta_1 x + \beta_2 x^2 + \beta_3 x^3$. Each column is a known function of $x$, and the model only estimates the coefficients. Splines are fitted in the same way, but with a different set of known functions of $x$. Dropping the subscript $j$, each $f$ is written as
 
-In the standard and widely used \texttt{mgcv} package (the one by Simon Wood, the author of \textit{Generalized additive models, 2nd ed}, CRC Press), the idea is the same, but, to save computation, each $f_j$ is not built from one piece per data point. By default, it is built from about 10 basic curves\footnote{With the default in \texttt{mgcv} (a ``thin plate regression spline''), these are a constant, a straight line, and eight increasingly wiggly curves. Each of the wiggly ones is a combination of the cubic pieces of the smoothing spline (one per data point), chosen so that, together, they approximate that smoothing spline as well as possible with so few curves.} (the number is set with the argument \texttt{k}), and, again, a penalty for bending decides how wiggly the curve ends up. So \texttt{k} only needs to be large enough to allow for the wiggliness we might need.
+\[f(x) = \beta_1 b_1(x) + \beta_2 b_2(x) + \ldots + \beta_K b_K(x)\]
+
+where $b_1, \ldots, b_K$ are known curves, called ``basis functions'', and the $\beta$s are coefficients that we estimate. So each basis function is a column of the model matrix, and the fitted $f$ is a weighted sum of those $K$ curves, where the weights are the estimated coefficients. The more basis functions we use, the more wiggly $f$ can be.
+
+Note that a basis function is not one of the pieces between two knots: it is a curve defined over the whole range of $x$. For example, for a cubic spline with $m$ knots we can use as basis functions $1$, $x$, $x^2$, $x^3$, and, for each knot, a curve that is 0 to the left of that knot and, if the knot is at $\kappa$, is $(x - \kappa)^3$ to its right. That is $m + 4$ basis functions, so $m + 4$ coefficients. Each of $1$, $x$, $x^2$, and $x^3$ is a single basis function, with a single coefficient, no matter how many knots there are: the knots do not cut them into pieces. The fitted curve is a different polynomial of degree three between each pair of knots because, as we move to the right and pass a knot, the $(x - \kappa)^3$ of that knot starts to contribute. And the pieces join smoothly because, at the knot, the value, the slope, and the second derivative of $(x - \kappa)^3$ are all 0. (There are other sets of basis functions for the same knots, and they give exactly the same fitted curve, in the same way that different contrasts for a factor give the same fitted values.) Panels (a) and (b) of Figure \ref{fig:spline-basis} show this example with three knots.
+
+Note something else in that example: the further to the right we are, the more curves contribute to the fitted value, from four to the left of the first knot to all $m + 4$ to the right of the last one. But this comes from the set of basis functions we have used, not from the fitted curve (we could have used, instead, curves that are 0 to the right of their knot): between any two knots, the fitted curve is just one polynomial of degree three.
+
+In the classic smoothing spline, the splines are piecewise cubic polynomials, smooth at the knots. We put a knot at (almost) every data point, so there are about as many basis functions as data points, and the curve could follow the data exactly. And then, we add a penalty for bending: the coefficients are not the ones that minimize the residual sum of squares, but the ones that minimize the residual sum of squares plus a term that grows the more the curve bends. (How much weight that term gets is also estimated from the data.) The penalty (not the number of knots) decides how wiggly the curve ends up.%\footnote{The penalty penalizes the second order derivative of the smooth function. Larger second derivatives mean less smooth, more wiggly, functions.}
+
+And where are the $x^2$ and $x^3$ of the example above? In the smoothing spline they are not there. In the example, $x^2$ and $x^3$ are what allows the curve to bend to the left of the first knot. But the smoothing spline has a knot at every data point, so there are no data to the left of its first knot; and the penalty makes the fitted curve a straight line beyond the data, because bending there would be penalized and would not improve the fit. So the basis functions of the smoothing spline are only the constant, the straight line, and the curves of the knots, one per data point (with two restrictions on their coefficients, so that the curve is also a straight line to the right of the last knot).
+
+In the standard and widely used \texttt{mgcv} package (the one by Simon Wood, the author of \textit{Generalized additive models, 2nd ed}, CRC Press), the idea is the same, but, to save computation, we do not use one basis function per data point. We fit the model with something like \texttt{gam(y \textasciitilde{} s(x1) + s(x2))}, where each \texttt{s()} is one of the $f_j$. By default, each \texttt{s()} of a single variable uses 10 basis functions\footnote{With the default in \texttt{mgcv} (a ``thin plate regression spline''), these are a constant, a straight line, and eight increasingly wiggly curves (panel (c) of Figure \ref{fig:spline-basis}). Each of the eight wiggly ones is a weighted sum of all the basis functions of the smoothing spline (the constant, the straight line, and the curves of the knots, one per data point), with weights chosen by the software so that we lose as little as possible by using eight curves instead of one per data point. So \texttt{k} is a number of basis functions, not a number of knots. The constant is merged with the intercept of the model, so each \texttt{s()} adds nine coefficients, not ten. If \texttt{m} is the fitted model, the columns of \texttt{model.matrix(m)} are these curves evaluated at our data.}. This number is the $K$ above, and we can change it with the argument \texttt{k} of \texttt{s} (not of \texttt{gam}), as in \texttt{s(x1, k = 20)}; see the help of \texttt{s} and of \texttt{choose.k}. And, again, a penalty for bending decides how wiggly the curve ends up. So \texttt{k} sets the largest wiggliness the curve could have, and the penalty decides how much of it is used: \texttt{k} only needs to be large enough to allow for the wiggliness we might need.
+
+\begin{figure}[h!]
+<<spline-basis, echo=FALSE, message=FALSE, fig.width=8, fig.height=8, out.width='0.95\\textwidth'>>=
+library(mgcv)
+## Basis functions of the example in the text: 1, x, x^2, x^3, and,
+## for each knot, a curve that is (x - knot)^3 to the right of the
+## knot. To its left it is 0 (or also (x - knot)^3, if
+## zero_left = FALSE, to draw the polynomial of each interval).
+basis_example <- function(x, knots, zero_left = TRUE) {
+    at_knots <- sapply(knots, function(k) {
+        if (zero_left) pmax(x - k, 0)^3 else (x - k)^3
+    })
+    cbind(1, x, x^2, x^3, at_knots)
+}
+
+set.seed(31)
+x <- sort(runif(100))
+y <- sin(2 * pi * x) + 2 * x + rnorm(100, sd = 0.3)
+knots <- c(0.2, 0.4, 0.6)
+n_knots <- length(knots)
+xg <- seq(0, 1, length.out = 400)
+col_knots <- c("red", "blue", "darkgreen")
+
+## Fit with the basis of the example: a linear model
+B <- basis_example(x, knots)
+Bg <- basis_example(xg, knots)
+coef_ex <- coef(lm(y ~ B - 1))
+
+## Fit with mgcv, default basis
+m_gam <- gam(y ~ s(x))
+Xg <- predict(m_gam, newdata = data.frame(x = xg),
+              type = "lpmatrix")
+coef_gam <- coef(m_gam)
+col_gam <- c("grey40", hcl.colors(8, "Dark 3"), "grey40")
+
+op <- par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1), las = 1)
+
+## (a) The basis functions of the example
+matplot(xg, Bg, type = "l", lwd = 2,
+        lty = c(3, 2, 2, 2, rep(1, n_knots)),
+        col = c(rep("grey40", 4), col_knots),
+        xlab = "x", ylab = "Basis function",
+        main = "(a) Example in the text, 3 knots")
+abline(v = knots, lty = 3, col = "grey60")
+
+## (b) The fit, and the polynomial of each interval drawn over the
+## whole range: the coefficients of the knots not yet passed are 0
+plot(x, y, col = "grey60", main = "(b) Fit with the curves in (a)")
+abline(v = knots, lty = 3, col = "grey60")
+Bg_full <- basis_example(xg, knots, zero_left = FALSE)
+for (passed in 0:n_knots) {
+    coef_piece <- coef_ex
+    coef_piece[4 + which(seq_len(n_knots) > passed)] <- 0
+    lines(xg, Bg_full %*% coef_piece, lty = 2, lwd = 1.5,
+          col = c("grey40", col_knots)[passed + 1])
+}
+lines(xg, Bg %*% coef_ex, lwd = 3)
+
+## (c) The basis functions of mgcv
+matplot(xg, Xg, type = "l", lty = 1, lwd = 2, col = col_gam,
+        xlab = "x", ylab = "Basis function",
+        main = "(c) mgcv, s(x): 10 basis functions")
+
+## (d) Each basis function times its coefficient, and their sum
+weighted <- sweep(Xg, 2, coef_gam, "*")
+plot(x, y, col = "grey60", ylim = range(weighted, y),
+     main = "(d) Fit with the curves in (c)")
+matlines(xg, weighted, lty = 1, lwd = 1.5, col = col_gam)
+lines(xg, Xg %*% coef_gam, lwd = 3)
+par(op)
+@
+\caption{\label{fig:spline-basis}Basis functions and fits, with 100 simulated observations. (a) The seven basis functions of the example in the text, with three knots (the vertical dotted lines): $1$ (dotted), $x$, $x^2$, and $x^3$ (dashed), and the curve of each knot (red, blue, and green). (b) The fit with those basis functions (thick line), that is, the sum of the seven curves in (a), each one multiplied by its estimated coefficient. The dashed lines are the polynomials of degree three of each interval, drawn over the whole range: in gray the one of the first interval and, in the color of each knot, the one that starts at that knot. (c) The ten basis functions that \texttt{mgcv} uses by default with these data: in gray the constant and the straight line, in colors the eight wiggly ones. (d) The fit with \texttt{mgcv} (thick line) and, as thin lines, each curve in (c) multiplied by its estimated coefficient; the thick line is the sum of the thin ones.}
+\end{figure}
 
 \section{GAMs with flexible error structure}\label{sec:gam-and-mixed}
 
@@ -353,7 +444,7 @@ Again: the offset is something with coefficient fixed at 1. Why don't we model t
 \label{sec:negat-binom}
 
 Count data are not always modeled with a Poisson. The Poisson has the same mean and variance. But, often, the data show variance different from (generally larger than) the mean. A common way to deal with this is to use the negative binomial distribution\footnote{The negative binomial distribution models the following scenario: the number of failures, $y$, until a specified number of successes occurs (this is the specification used in R); for example, the number of tails until we get 10 heads. Alternatively, it is sometimes specified as the  total number of trials until a specified number of successes occurs. In R we get the distribution function with \texttt{pnbinom}.}. The negative binomial is also called the gamma-Poisson distribution: we assume the $Y$s are Poisson distributed with rate $\lambda$, where the $\lambda$s themselves are distributed as gamma distributions\footnote{I.e., this is a ``mixture of Poisson distributions (i.e. a compound probability distribution) where the mixing distribution of the Poisson rate is a gamma distribution.'' \url{https://en.wikipedia.org/wiki/Negative_binomial_distribution\#Gamma\%E2\%80\%93Poisson_mixture}}.
-The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger. A larger $\theta$ means less extra variance, and as $\theta$ grows the negative binomial approaches the Poisson. Be careful, though: I think DESeq2 and edgeR call ``dispersion'' the inverse, $\alpha = 1/\theta$, and write the variance as $\mu + \alpha \mu^2$; there, a larger dispersion means more extra variance.  These two parameterizations are also explained in Dunn \& Smyth, pp.~399 and 401. Smyth is one of the authors of edgeR, so this all makes sense --- just be careful what you are referring to when you say ``dispersion''.
+The negative binomial has two parameters, the mean, $\mu$ (the mean of those $\lambda$s), and a dispersion parameter, $\theta$ (argument \texttt{size} in R), and its variance is $\mu + \mu^2/\theta$. So, in contrast to the Poisson, the variance is not the same as the mean: it is always larger. A larger $\theta$ means less extra variance, and as $\theta$ grows the negative binomial approaches the Poisson. Be careful, though: I think DESeq2 and edgeR call ``dispersion'' the inverse, $\alpha = 1/\theta$, and write the variance as $\mu + \alpha \mu^2$; there, a larger dispersion means more extra variance.  These two parameterizations are also explained in Dunn \& Smyth, pp.~399 to 401. Smyth is one of the authors of edgeR, so this all makes sense --- just be careful what you are referring to when you say ``dispersion''.
 
 What is the rationale with sequencing data for the negative binomial? That the rate varies for different units with the same set of covariates. Say we measure the gene counts in an experiment in mice; the rate might vary between mice assigned to (or with) the same covariates\footnote{We are measuring many genes in each mouse, and each gene gets its own GLM.}.
 
@@ -361,7 +452,7 @@ What is the rationale with sequencing data for the negative binomial? That the r
 In R, we can fit negative binomial models using the function \texttt{glm.nb} from the \texttt{MASS} package. If using \texttt{rstanarm}, we use the same \texttt{stan\_glm} with argument \texttt{family = neg\_binomial\_2}.
 
 
-Finally, note that overdispersion, but also the much less common underdispersion, can be approached in Poisson models  using quasi-Poisson models. Under- and overdispersion can also occur in binomial models (but not with binary, 0/1, responses). % (E.g., see Sections  9.8, and 10.5 and ff.\ of Dunn \& Smyth for overdispersion, negative binomial, and quasi-Poisson.)
+Finally, note that overdispersion, but also the much less common underdispersion, can be approached in Poisson models  using quasi-Poisson models, instead of the negative binomial. Also, note that under- and overdispersion can also occur in binomial models (but not with binary, 0/1, responses). % (E.g., see Sections  9.8, and 10.5 and ff.\ of Dunn \& Smyth for overdispersion, negative binomial, and quasi-Poisson.)
 
 
 \subsection{GLMs, and their extensions, cover a wider range of $Y$s}
