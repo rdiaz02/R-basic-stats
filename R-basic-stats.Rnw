@@ -7527,6 +7527,8 @@ qqPlot(lm(y ~ sex + drug, data = y.data2[-1, ]), reps = 5000)
 
 \section{Variable and model selection}\label{modelsel}
 
+%% FIXME: cite and comment
+%% Figueirinhas, D., & Vakulenko, Y. (2026). Freedman’s paradox at forty: A practitioner’s guide to variable selection failures and safeguards. The American Statistician, 0(0), 1–10. https://doi.org/10.1080/00031305.2026.2742880
 
 \subsection{Why model selection?}
 
